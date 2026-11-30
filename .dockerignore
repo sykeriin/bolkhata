@@ -1,0 +1,7 @@
+.git
+data
+*.db
+.env
+__pycache__
+docs
+demo

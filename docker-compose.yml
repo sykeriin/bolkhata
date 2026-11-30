@@ -1,0 +1,18 @@
+services:
+  bolkhata:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      # Optional. Without a key the app runs fully on its built-in rules
+      # and shows "AI helper: key not set".
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      LLM_MODEL: ${LLM_MODEL:-claude-haiku-5-5}
+      SEED_DEMO: ${SEED_DEMO:-true}
+      DB_PATH: /data/bolkhata.db
+    volumes:
+      - bolkhata-data:/data
+    restart: unless-stopped
+
+volumes:
+  bolkhata-data:

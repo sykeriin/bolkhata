@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>BolKhata pitch deck</title>
+<link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<style>
+  @page { size: 1280px 720px; margin: 0; }
+  :root { --paper:#f7f3ea; --card:#fffdf8; --ink:#1c1a15; --muted:#6b6457; --line:#e2d9c6;
+          --brand:#14532d; --mic:#e0701a; --due:#b42318; --paid:#17803d; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: #ccc; }
+  body { font-family: "Mukta", system-ui, sans-serif; color: var(--ink); }
+  .s { width: 1280px; height: 720px; background: var(--paper); padding: 56px 72px; position: relative;
+       overflow: hidden; page-break-after: always; break-after: page; display: flex; flex-direction: column; }
+  .s:last-child { page-break-after: auto; break-after: auto; }
+  .k { font-size: 17px; font-weight: 700; letter-spacing: 1.6px; text-transform: uppercase; color: var(--mic); margin: 0 0 6px; }
+  h1 { font-size: 46px; line-height: 1.08; margin: 0 0 22px; font-weight: 800; letter-spacing: -.3px; }
+  h2 { font-size: 22px; margin: 0 0 8px; font-weight: 800; }
+  p, li { font-size: 21px; line-height: 1.42; margin: 0; }
+  ul { margin: 0; padding-left: 22px; } li { margin-bottom: 8px; }
+  .muted { color: var(--muted); }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; flex: 1; min-height: 0; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 22px 24px; }
+  .card p, .card li { font-size: 19px; }
+  .num { font-size: 52px; font-weight: 800; color: var(--brand); line-height: 1; margin-bottom: 8px; }
+  .foot { position: absolute; left: 72px; right: 72px; bottom: 22px; display: flex; justify-content: space-between;
+          font-size: 14px; color: var(--muted); }
+  table { width: 100%; border-collapse: collapse; font-size: 17.5px; }
+  th { text-align: left; font-size: 14px; text-transform: uppercase; letter-spacing: .8px; color: var(--muted); padding: 6px 10px; border-bottom: 2px solid var(--line); }
+  td { padding: 9px 10px; border-bottom: 1px solid var(--line); vertical-align: top; line-height: 1.35; }
+  td b { font-weight: 700; }
+  .quote { font-size: 26px; font-weight: 600; line-height: 1.35; border-left: 5px solid var(--mic); padding-left: 20px; }
+  .flow { display: flex; flex-direction: column; gap: 12px; }
+  .say { background: #efe9dc; border-radius: 14px 14px 4px 14px; padding: 10px 16px; align-self: flex-end; font-size: 20px; max-width: 90%; }
+  .bot { background: #e6f1e9; border-radius: 14px 14px 14px 4px; padding: 10px 16px; align-self: flex-start; font-size: 20px; max-width: 90%; }
+  .shot { width: 100%; border-radius: 12px; border: 1px solid var(--line); box-shadow: 0 8px 28px rgb(0 0 0 / 12%); }
+  .tag { display: inline-block; font-size: 15px; font-weight: 700; padding: 2px 12px; border-radius: 99px; background: #e6f1e9; color: var(--brand); margin: 0 6px 6px 0; }
+  .title { background: var(--brand); color: #fff; justify-content: center; }
+  .title h1 { font-size: 92px; margin: 0; }
+  .title .hi { font-size: 44px; font-weight: 700; color: #ffd9b5; margin: 4px 0 28px; }
+  .title p { font-size: 26px; max-width: 900px; opacity: .95; }
+  .title .foot { color: rgb(255 255 255 / 75%); }
+  .mic { width: 150px; height: 150px; border-radius: 50%; background: var(--mic); position: absolute; right: 110px; top: 220px;
+         display: grid; place-items: center; box-shadow: 0 0 0 26px rgb(224 112 26 / 22%), 0 0 0 54px rgb(224 112 26 / 10%); }
+  .phase { border-top: 5px solid var(--brand); }
+  .phase .when { font-size: 15px; font-weight: 700; color: var(--mic); text-transform: uppercase; letter-spacing: 1px; }
+</style>
+</head>
+<body>
+
+<!-- 1 -->
+<section class="s title">
+  <div class="mic"><svg viewBox="0 0 24 24" width="64" height="64"><path fill="#fff" d="M12 14a3 3 0 0 0 3-3V5a3 3 0 1 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2Z"/></svg></div>
+  <h1>BolKhata</h1>
+  <div class="hi">बोलो, खाता लिखो</div>
+  <p>A voice-first udhaar ledger for India's kirana and small shops. The shopkeeper speaks one sentence in Hindi, Hinglish or English. BolKhata writes the khata, says the new balance out loud, and drafts the WhatsApp reminder.</p>
+  <p style="margin-top:22px;font-size:20px;opacity:.8">Theme: Livelihoods and small business · Round 2 working prototype · Runs with <b>docker compose up</b>, no keys needed</p>
+  <div class="foot"><span>Team: Durva Sharma</span><span>1</span></div>
+</section>
+
+<!-- 2 -->
+<section class="s">
+  <p class="k">The problem</p>
+  <h1>Udhaar keeps India's small shops running.<br/>Tracking it is still pen, paper and memory.</h1>
+  <div class="grid2">
+    <div>
+      <ul>
+        <li>Neighbourhood shops give goods on credit (udhaar) to regular customers every day. It builds loyalty, but the money sits outside the shop.</li>
+        <li>Most of it is written in a paper bahi-khata, or not written at all when the counter is busy. Entries get missed, books get lost, totals are disputed.</li>
+        <li>Asking a regular customer for money is awkward, so reminders are late or never sent. Working capital stays stuck.</li>
+        <li>Existing ledger apps need tapping through forms and typing names and amounts. That is hard with a queue at the counter and hands full of goods.</li>
+      </ul>
+    </div>
+    <div class="flow" style="justify-content:center">
+      <div class="quote">"Sunita ne kal 450 ka saamaan liya tha... ya 540? Likha nahi, line lagi thi."</div>
+      <p class="muted" style="font-size:18px">The typical moment we design for: the entry has to happen in two seconds, without putting the goods down, or it does not happen at all.</p>
+    </div>
+  </div>
+  <div class="foot"><span>BolKhata · बोलो, खाता लिखो</span><span>2</span></div>
+</section>
+
+<!-- 3 -->
+<section class="s">
+  <p class="k">Who it is for</p>
+  <h1>The shopkeeper at the counter, not at a desk</h1>
+  <div class="grid3">
+    <div class="card"><h2>Primary user</h2><p>Owner or helper at a kirana, dairy, medical, hardware or tea shop. Comfortable speaking Hindi or Hinglish, often slow at typing, owns a basic Android phone with Chrome and WhatsApp.</p></div>
+    <div class="card"><h2>Their job</h2><p>Record every credit and payment the moment it happens, know who owes what, and get paid back without spoiling the relationship.</p></div>
+    <div class="card"><h2>What gets in the way</h2><p>Busy hands, a queue, noise, small screens, English-first app menus, and the social cost of asking for money.</p></div>
+  </div>
+  <div class="card" style="margin-top:22px">
+    <h2>Design rules that follow from this</h2>
+    <p>One button. Speak a whole sentence the way you would say it to a helper. Hear the answer back, so you never have to look. Names and amounts are understood in Devanagari, Hinglish or English, including spoken numbers like "डेढ़ सौ", "dhai hazaar" or "saade teen sau".</p>
+  </div>
+  <div class="foot"><span>BolKhata · बोलो, खाता लिखो</span><span>3</span></div>
+</section>
+
+<!-- 4 -->
+<section class="s">
+  <p class="k">The solution: one core flow, end to end</p>
+  <h1>Speak → khata updated → balance spoken back → reminder ready</h1>
+  <div class="grid2" style="grid-template-columns: 1.1fr .9fr">
+    <div class="flow">
+      <div class="say">🎙 "रमेश को दो सौ रुपये उधार दिए"</div>
+      <div class="bot">🔊 "नया खाता: रमेश। ₹200 उधार लिखा।"</div>
+      <div class="say">🎙 "सुनीता ने 300 जमा किए"</div>
+      <div class="bot">🔊 "सुनीता से ₹300 जमा हुए। अब बाकी ₹300।"</div>
+      <div class="say">🎙 "गुप्ता जी को याद दिलाओ"</div>
+      <div class="bot">🔊 "गुप्ता जी के लिए ₹1,200 का रिमाइंडर तैयार है।" → <b>WhatsApp</b> button opens a polite message with the exact amount</div>
+    </div>
+    <div>
+      <ul>
+        <li><b>Credit, payment, balance, total, today's summary, reminder, undo, save phone number</b>: eight spoken commands cover the whole ledger.</li>
+        <li><b>Follow-up questions</b> when a sentence is half-said: "सुनीता को उधार" → "सुनीता के लिए कितने रुपये?" → "450".</li>
+        <li><b>Fuzzy names</b>: "Gupta", "गुप्ता जी" and "gupta ji" are the same customer.</li>
+        <li><b>Mistakes are one word away</b>: "गलती हटाओ" removes the last spoken entry.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="foot"><span>BolKhata · बोलो, खाता लिखो</span><span>4</span></div>
+</section>
+
+<!-- 5 -->
+<section class="s">
+  <p class="k">The working prototype</p>
+  <h1 style="margin-bottom:16px">What runs today</h1>
+  <div style="display:flex; gap:28px; align-items:flex-start; height:450px">
+    <img class="shot" src="screenshot.png" alt="BolKhata desktop screen" style="width:850px;height:450px;object-fit:cover;object-position:top" />
+    <img class="shot" src="screenshot-mobile.png" alt="BolKhata phone screen" style="width:220px;height:450px;object-fit:cover;object-position:top" />
+  </div>
+  <p style="margin-top:12px;font-size:17px" class="muted">Mic button with live captions, spoken replies, khata of customers with balances, recent entries with the exact sentence that created them, customer sheet with WhatsApp reminder. Hindi and English interface. Works on phone and desktop.</p>
+  <div class="foot"><span>BolKhata · बोलो, खाता लिखो</span><span>5</span></div>
+</section>
+
+<!-- 6 -->
+<section class="s">
+  <p class="k">Why this is truly voice-first</p>
+  <h1>Voice is the main input and the main output, not an add-on</h1>
+  <div class="grid2">
+    <div class="card">
+      <h2>Voice in</h2>
+      <ul>
+        <li>The screen is built around one large mic button. The space bar toggles it on a laptop.</li>
+        <li>One natural sentence carries the whole entry: who, how much, credit or payment.</li>
+        <li>Understands Hindi in Devanagari, Hinglish in Latin script and English, with Hindi number words and fractions.</li>
+        <li>Typing exists only as a fallback for noisy shops and browsers without speech.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h2>Voice out</h2>
+      <ul>
+        <li>Every action is confirmed aloud with the new balance, so the shopkeeper can keep their eyes on the customer.</li>
+        <li>When something is missing, BolKhata asks by voice and waits for the answer.</li>
+        <li>Replies follow the interface language: Hindi or English.</li>
+        <li>The written khata keeps the exact spoken sentence next to every entry, which settles "maine kab bola tha?" disputes.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="foot"><span>BolKhata · बोलो, खाता लिखो</span><span>6</span></div>
+</section>
+
+<!-- 7 -->
+<section class="s">
+  <p class="k">How it works</p>
+  <h1>Small, explainable, and it works without any API key</h1>
+  <div class="grid3">
+    <div class="card"><h2>1 · Browser</h2><p>Speech recognition (Web Speech API, hi-IN / en-IN) with live captions. Speech synthesis reads the reply aloud. Plain HTML, CSS and JavaScript, installable as a web app.</p></div>
+    <div class="card"><h2>2 · Understanding</h2><p>A rule-based parser in Python: Devanagari-to-Latin transliteration, Hindi and English number words, intent words (उधार, जमा, बाकी, याद दिलाओ, undo), and name extraction around particles like ko, ne, se, ka.</p></div>
+    <div class="card"><h2>3 · Khata</h2><p>FastAPI and SQLite. Fuzzy customer matching, balances, today's totals, a 2-minute follow-up slot for half-said commands, safe undo, WhatsApp reminder links.</p></div>
+  </div>
+  <div class="card" style="margin-top:22px">
+    <h2>Optional AI helper (off by default)</h2>
+    <p>If an <b>ANTHROPIC_API_KEY</b> is set, sentences the rules cannot understand are rewritten by Claude Haiku into one standard command, and the same rules then do the bookkeeping. The model never writes to the ledger directly. Without a key the screen shows "AI helper: key not set" and everything else keeps working. Ships with 27 automated tests and starts with <b>docker compose up</b>.</p>
+  </div>
+  <div class="foot"><span>BolKhata · बोलो, खाता लिखो</span><span>7</span></div>
+</section>
+
+<!-- 8 -->
+<section class="s">
+  <p class="k">Addressable market</p>
+  <h1>Tens of millions of shops, almost all giving credit</h1>
+  <div class="grid3">
+    <div class="card"><div class="num">~6.3 cr</div><h2>TAM: MSMEs in India</h2><p>Micro, small and medium enterprises per the Ministry of MSME (NSS 73rd round). Almost all are micro units, and most trade with regulars on credit.</p></div>
+    <div class="card"><div class="num">~1.2 cr</div><h2>SAM: kirana and small retail</h2><p>Neighbourhood stores per widely cited industry estimates. We start with Hindi-speaking states, where the parser already works.</p></div>
+    <div class="card"><div class="num">1 lakh</div><h2>SOM: shops in 3 years</h2><p>Under 1% of the SAM. At ₹99 a month for the paid tier and 25% conversion, that is about ₹3 crore a year in revenue.</p></div>
+  </div>
+  <p class="muted" style="margin-top:22px;font-size:17px">Figures are rounded public estimates and our own assumptions, shown to size the opportunity, not as audited data. The pressing part: every missed entry or late reminder is the shop's own cash. A shop with ₹15,000 of udhaar outstanding that recovers it a week faster frees real working capital.</p>
+  <div class="foot"><span>BolKhata · बोलो, खाता लिखो</span><span>8</span></div>
+</section>
+
+<!-- 9 -->
+<section class="s">
+  <p class="k">Alternatives</p>
+  <h1>Why shopkeepers will switch</h1>
+  <table>
+    <tr><th style="width:24%">Option</th><th style="width:38%">What it is good at</th><th>Where it falls short at the counter</th></tr>
+    <tr><td><b>Paper bahi-khata</b></td><td>Free, familiar, no phone needed</td><td>Entries missed in a rush, no totals, lost books, disputes, no reminders</td></tr>
+    <tr><td><b>Digital ledger apps</b> (Khatabook, OkCredit and others)</td><td>Popular, reminders, backups</td><td>Tap-and-type forms: pick customer, type amount, choose credit or payment. Several steps with busy hands, and you must look at the screen</td></tr>
+    <tr><td><b>Generic voice assistants</b></td><td>Good speech recognition</td><td>No ledger, no balances, no Hindi bookkeeping vocabulary</td></tr>
+    <tr><td><b>BolKhata</b></td><td colspan="2"><b>One spoken sentence does the whole entry, and the answer comes back by voice.</b> Hinglish and Hindi numbers understood. No install (web app), no account, no keys needed to start.</td></tr>
+  </table>
+  <p class="muted" style="margin-top:16px;font-size:17px">The existing apps proved shopkeepers will put udhaar on a phone. BolKhata removes the typing that still keeps many on paper.</p>
+  <div class="foot"><span>BolKhata · बोलो, खाता लिखो</span><span>9</span></div>
+</section>
+
+<!-- 10 -->
+<section class="s">
+  <p class="k">Third-party dependencies, cost and risk</p>
+  <h1 style="font-size:40px;margin-bottom:14px">Everything core is free today. Every dependency has a fallback.</h1>
+  <table>
+    <tr><th style="width:21%">Dependency</th><th style="width:17%">Used for</th><th style="width:17%">Cost now</th><th style="width:22%">Availability risk</th><th>Mitigation / plan</th></tr>
+    <tr><td><b>Web Speech API</b> (Chrome, Edge)</td><td>Speech to text, hi-IN and en-IN</td><td>Free to us; runs on the browser vendor's servers</td><td>Not in Firefox, needs internet, no SLA, vendor can change it</td><td>Type box fallback today. Move to Bhashini (Government of India) or Sarvam AI speech APIs; about 1 audio minute per shop per day keeps cost low</td></tr>
+    <tr><td><b>speechSynthesis</b></td><td>Spoken replies</td><td>Free, on device</td><td>Hindi voice quality varies by phone</td><td>On-screen reply always shown; cloud Hindi voice in paid tier</td></tr>
+    <tr><td><b>Claude Haiku</b> (Anthropic), optional</td><td>Rewriting unclear sentences</td><td>Paid per token, only on the few unclear sentences</td><td>Key, rate limits, network</td><td>Off by default; rules work alone. Model is swappable</td></tr>
+    <tr><td><b>WhatsApp wa.me links</b></td><td>Reminders</td><td>Free; shopkeeper taps send</td><td>Link format could change</td><td>WhatsApp Business API (paid per message) for automatic reminders in paid tier; SMS fallback</td></tr>
+    <tr><td><b>FastAPI, SQLite, Docker</b></td><td>Server and storage</td><td>Free, open source; small VPS</td><td>Low</td><td>Postgres and per-shop accounts when scaling</td></tr>
+  </table>
+  <div class="foot"><span>BolKhata · बोलो, खाता लिखो</span><span>10</span></div>
+</section>
+
+<!-- 11 -->
+<section class="s">
+  <p class="k">Business model</p>
+  <h1>Free to write the khata. Pay to get paid faster.</h1>
+  <div class="grid3">
+    <div class="card"><h2>Free forever</h2><ul><li>Unlimited voice entries</li><li>Balances and daily summary</li><li>WhatsApp reminder drafts</li></ul></div>
+    <div class="card"><h2>BolKhata Pro · ₹99/month</h2><ul><li>Automatic scheduled reminders</li><li>Backup and multi-device (owner + helper)</li><li>Monthly statement PDF per customer</li><li>Better cloud Hindi voice</li></ul></div>
+    <div class="card"><h2>Partners</h2><ul><li>FMCG distributors pay to equip their retailer network</li><li>Later, with the shop's consent: ledger history as proof of business for small working-capital loans</li></ul></div>
+  </div>
+  <p class="muted" style="margin-top:22px;font-size:18px">Unit cost per active shop is mostly speech recognition minutes and WhatsApp messages, both usage-based. The free tier stays cheap because entries are short (2–4 seconds each).</p>
+  <div class="foot"><span>BolKhata · बोलो, खाता लिखो</span><span>11</span></div>
+</section>
+
+<!-- 12 -->
+<section class="s">
+  <p class="k">Go-to-market: how we reach shopkeepers</p>
+  <h1>Go where shopkeepers already are, then let reminders spread it</h1>
+  <div class="grid3">
+    <div class="card phase"><p class="when">Months 0–3 · Pilot</p><h2>50 shops, one city</h2><p>Walk-in demos at kiranas: the pitch is a 20-second live demo in the shopkeeper's own words. Ride along with FMCG distributor salesmen, who visit each shop every week. Measure entries per day and money recovered.</p></div>
+    <div class="card phase"><p class="when">Months 3–12 · Spread</p><h2>Built-in loop</h2><p>Every reminder ends with "BolKhata से भेजा गया". Customers who run shops see it on WhatsApp. Shopkeeper-to-shopkeeper referrals in markets and kirana associations. Short demo videos in Hindi on YouTube and WhatsApp.</p></div>
+    <div class="card phase"><p class="when">Year 2+ · Scale</p><h2>Partners and languages</h2><p>Distributor and wholesaler partnerships, onboarding through UPI and payments field teams. Add Marathi, Gujarati, Bengali, Tamil and Telugu with the same rule pattern plus Indian speech APIs.</p></div>
+  </div>
+  <div class="card" style="margin-top:20px"><h2>Metrics we track from day one</h2><p>Voice entries per shop per day · share of entries understood without retyping · 30-day retention · reminders sent · udhaar recovered within 7 days of a reminder.</p></div>
+  <div class="foot"><span>BolKhata · बोलो, खाता लिखो</span><span>12</span></div>
+</section>
+
+<!-- 13 -->
+<section class="s">
+  <p class="k">Roadmap</p>
+  <h1>From working prototype to the shop's daily habit</h1>
+  <div class="grid2">
+    <div class="card">
+      <h2>Done in this round</h2>
+      <ul>
+        <li>End-to-end voice flow: speak, parse, write, speak back, remind</li>
+        <li>Hindi, Hinglish and English understanding with spoken numbers</li>
+        <li>Follow-up questions, fuzzy names, undo, phone numbers</li>
+        <li>Docker Compose, no keys required, 27 automated tests</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h2>Next</h2>
+      <ul>
+        <li>Indian speech APIs (Bhashini or Sarvam) for low-end phones and noisy shops</li>
+        <li>Offline queue: record now, sync later</li>
+        <li>Shop accounts, login by phone OTP, helper access</li>
+        <li>Scheduled reminders through WhatsApp Business</li>
+        <li>More Indian languages</li>
+      </ul>
+    </div>
+  </div>
+  <div class="foot"><span>BolKhata · बोलो, खाता लिखो</span><span>13</span></div>
+</section>
+
+<!-- 14 -->
+<section class="s title">
+  <h1 style="font-size:72px">BolKhata</h1>
+  <div class="hi" style="font-size:36px">बोलो, खाता लिखो</div>
+  <p>One sentence in, one answer back. The shopkeeper keeps their eyes on the customer, and the khata writes itself.</p>
+  <p style="margin-top:26px;font-size:21px;opacity:.85">Try it: <b>docker compose up</b> → open http://localhost:8000 → press the mic and say "रमेश को 200 रुपये उधार दिए".</p>
+  <p style="margin-top:10px;font-size:21px;opacity:.85">Built by Durva Sharma. Code, demo video and this deck describe the same product.</p>
+  <div class="foot"><span>Theme: Livelihoods and small business</span><span>14</span></div>
+</section>
+
+</body>
+</html>

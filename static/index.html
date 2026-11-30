@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="hi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>BolKhata · बोलो, खाता लिखो</title>
+  <meta name="description" content="Voice-first udhaar ledger for kirana shops. Speak in Hindi or English; BolKhata writes the khata." />
+  <meta name="theme-color" content="#14532d" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="icon" href="/static/icon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <img src="/static/icon.svg" alt="" width="40" height="40" />
+      <div>
+        <h1>BolKhata</h1>
+        <p class="tag" data-i18n="tagline">बोलो, खाता लिखो</p>
+      </div>
+    </div>
+    <div class="top-right">
+      <span class="chip" id="aiChip" title="Optional AI helper for unclear sentences"></span>
+      <div class="lang" role="group" aria-label="Language">
+        <button type="button" data-lang="hi" aria-pressed="true">हिंदी</button>
+        <button type="button" data-lang="en" aria-pressed="false">English</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="counter" aria-label="Voice counter">
+      <div class="summary">
+        <div>
+          <p class="label" data-i18n="totalDue">कुल बाकी</p>
+          <p class="big" id="totalDue">₹0</p>
+        </div>
+        <div class="today">
+          <p><span class="dot red"></span><span data-i18n="todayCredit">आज उधार</span> <b id="todayCredit">₹0</b></p>
+          <p><span class="dot green"></span><span data-i18n="todayPaid">आज जमा</span> <b id="todayPaid">₹0</b></p>
+        </div>
+      </div>
+
+      <ol class="convo" id="convo" aria-live="polite">
+        <li class="turn bot intro" id="introTurn">
+          <p data-i18n="intro">नमस्ते! माइक दबाइए और बोलिए, जैसे “रमेश को 200 रुपये उधार दिए”।</p>
+        </li>
+      </ol>
+
+      <div class="mic-zone">
+        <p class="interim" id="interim" aria-live="polite"></p>
+        <button class="mic" id="mic" type="button" aria-label="Tap and speak">
+          <svg viewBox="0 0 24 24" width="40" height="40" aria-hidden="true"><path fill="currentColor" d="M12 14a3 3 0 0 0 3-3V5a3 3 0 1 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2Z"/></svg>
+          <span class="ring"></span>
+        </button>
+        <p class="mic-hint" id="micHint" data-i18n="micHint">दबाइए और बोलिए</p>
+        <div class="examples" id="examples" aria-label="Try saying"></div>
+        <form class="typebox" id="typeForm" autocomplete="off">
+          <label class="sr" for="typeInput">Type a command</label>
+          <input id="typeInput" type="text" data-i18n-ph="typePh" placeholder="या यहाँ लिखिए…" />
+          <button type="submit" data-i18n="send">भेजें</button>
+        </form>
+        <p class="nomic" id="noMic" hidden data-i18n="noMic">इस ब्राउज़र में आवाज़ नहीं चलती। Chrome या Edge खोलिए, या ऊपर लिखिए।</p>
+      </div>
+    </section>
+
+    <section class="khata" aria-label="Ledger">
+      <div class="khata-head">
+        <h2 data-i18n="customers">ग्राहक</h2>
+        <span class="muted" id="custCount"></span>
+      </div>
+      <ul class="customers" id="customers"></ul>
+      <h2 class="recent-h" data-i18n="recent">हाल की एंट्री</h2>
+      <ul class="recent" id="recent"></ul>
+    </section>
+  </main>
+
+  <dialog id="sheet" class="sheet">
+    <div class="sheet-body">
+      <div class="sheet-head">
+        <div>
+          <h3 id="sheetName"></h3>
+          <p class="muted" id="sheetPhone"></p>
+        </div>
+        <button type="button" class="x" id="sheetClose" aria-label="Close">✕</button>
+      </div>
+      <p class="sheet-bal" id="sheetBal"></p>
+      <a class="wa" id="sheetWa" target="_blank" rel="noopener" data-i18n="sendReminder">WhatsApp पर याद दिलाएं</a>
+      <ul class="entries" id="sheetEntries"></ul>
+    </div>
+  </dialog>
+
+  <script src="/static/app.js" type="module"></script>
+</body>
+</html>
