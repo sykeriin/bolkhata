@@ -1,0 +1,6 @@
+docs
+data
+tests
+.pytest_cache
+*.db
+.env
