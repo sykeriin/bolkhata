@@ -145,14 +145,51 @@ function pickVoice() {
   return voices.find((v) => v.lang.replace("_", "-").startsWith(want))
     || (lang === "en" ? voices.find((v) => v.lang.startsWith("en")) : null);
 }
-function say(text) {
-  if (!speakReplies || !("speechSynthesis" in window)) return;
-  speechSynthesis.cancel();
+// Voices load asynchronously; wait briefly the first time so we don't wrongly decide there is none.
+function voicesReady() {
+  if (!("speechSynthesis" in window)) return Promise.resolve();
+  if (speechSynthesis.getVoices().length) return Promise.resolve();
+  return new Promise((res) => {
+    speechSynthesis.addEventListener("voiceschanged", res, { once: true });
+    setTimeout(res, 1200);
+  });
+}
+let player = null;
+function stopSpeaking() {
+  if ("speechSynthesis" in window) speechSynthesis.cancel();
+  if (player) { player.pause(); player = null; }
+}
+// Many Windows and Linux machines have no Hindi voice, and an English voice reads Devanagari as silence.
+// Then the server speaks instead (free neural voice, no key). If that fails too, the reply stays on screen.
+async function sayFromServer(text, l) {
+  try {
+    const r = await fetch("/api/tts", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-bolkhata": "1" },
+      body: JSON.stringify({ text: text.slice(0, 400), lang: l }),
+    });
+    if (!r.ok) return;
+    const url = URL.createObjectURL(await r.blob());
+    stopSpeaking();
+    player = new Audio(url);
+    player.onended = () => URL.revokeObjectURL(url);
+    await player.play();
+  } catch { /* autoplay blocked or offline: the text reply is still shown */ }
+}
+let lastUtterance = null; // keep a reference: Chrome can drop an utterance that gets garbage-collected
+async function say(text) {
+  if (!speakReplies) return;
+  const l = lang;
+  await voicesReady();
+  const v = "speechSynthesis" in window ? pickVoice() : null;
+  if (!v && l === "hi") return sayFromServer(text, l);
+  if (!("speechSynthesis" in window)) return sayFromServer(text, l);
+  stopSpeaking();
   const u = new SpeechSynthesisUtterance(text);
-  const v = pickVoice();
   if (v) u.voice = v;
-  u.lang = lang === "hi" ? "hi-IN" : "en-IN";
+  u.lang = l === "hi" ? "hi-IN" : "en-IN";
   u.rate = 1;
+  lastUtterance = u;
   speechSynthesis.speak(u);
 }
 if ("speechSynthesis" in window) speechSynthesis.onvoiceschanged = () => {};
@@ -257,7 +294,7 @@ if (SR) {
 function toggleMic() {
   if (!rec) { $("#typeInput").focus(); return; }
   if (listening) { rec.stop(); return; }
-  if ("speechSynthesis" in window) speechSynthesis.cancel();
+  stopSpeaking();
   finalText = "";
   $("#interim").textContent = "";
   try { rec.start(); listening = true; setMic("listening"); } catch { /* already started */ }

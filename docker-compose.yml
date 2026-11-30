@@ -12,6 +12,7 @@ services:
       SEED_DEMO: ${SEED_DEMO:-true}
       ALLOW_RESET: ${ALLOW_RESET:-true}
       LLM_DAILY_LIMIT: ${LLM_DAILY_LIMIT:-300}
+      SERVER_TTS: ${SERVER_TTS:-true}
       DB_PATH: /data/bolkhata.db
     volumes:
       - bolkhata-data:/data

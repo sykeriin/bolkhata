@@ -8,7 +8,7 @@ import urllib.request
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Request
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
@@ -22,6 +22,7 @@ LLM_MODEL = os.environ.get("LLM_MODEL", "claude-haiku-5-5")
 SEED_DEMO = os.environ.get("SEED_DEMO", "true").lower() != "false"
 ALLOW_RESET = os.environ.get("ALLOW_RESET", "true").lower() != "false"
 LLM_DAILY_LIMIT = int(os.environ.get("LLM_DAILY_LIMIT", "300") or 0)
+SERVER_TTS = os.environ.get("SERVER_TTS", "true").lower() != "false"
 _llm_calls = {"day": "", "n": 0}
 
 app = FastAPI(title="BolKhata", version="1.0.0")
@@ -114,6 +115,34 @@ def command(cmd: Command):
     return {**result, "heard": cmd.text, "understood": {
         "intent": p.intent, "name": p.name, "amount": p.amount, "via_ai": used_llm,
     }, "state": ledger.state()}
+
+
+class Speak(BaseModel):
+    text: str = Field(min_length=1, max_length=400)
+    lang: str = "hi"
+
+
+TTS_VOICES = {"hi": "hi-IN-SwaraNeural", "en": "en-IN-NeerjaNeural"}
+
+
+@app.post("/api/tts")
+async def tts(req: Speak):
+    """Fallback voice for browsers with no Hindi voice installed (common on Windows and Linux).
+    Uses Microsoft Edge's free online voices through edge-tts, so no key is needed."""
+    if not SERVER_TTS:
+        raise HTTPException(404, "server voice off")
+    try:
+        import edge_tts
+        voice = TTS_VOICES["en" if req.lang == "en" else "hi"]
+        audio = bytearray()
+        async for chunk in edge_tts.Communicate(req.text, voice, rate="+5%").stream():
+            if chunk["type"] == "audio":
+                audio.extend(chunk["data"])
+    except Exception as exc:  # network down, package missing, service changed
+        raise HTTPException(503, f"server voice unavailable: {type(exc).__name__}")
+    if not audio:
+        raise HTTPException(503, "server voice unavailable")
+    return Response(bytes(audio), media_type="audio/mpeg", headers={"Cache-Control": "no-store"})
 
 
 @app.post("/api/reset")

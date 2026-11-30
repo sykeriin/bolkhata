@@ -58,6 +58,7 @@ reach the same account.
 - **The counter is busy.** Shopkeepers are handing over goods and counting cash, so they have no hands free to type.
 - **Literacy and typing.** Many shopkeepers read Hindi slowly and type it even slower. Talking is how they already work.
 - **Spoken replies.** Every answer is read out with the browser's speech synthesis, so nobody has to look at the screen.
+  Many Windows and Linux computers have no Hindi voice. On those, the server speaks the reply with a free neural Hindi voice instead.
 - **Typing is the fallback.** The text box runs the same sentences through the same path.
 
 ## Architecture
@@ -88,6 +89,7 @@ Browser (vanilla JS PWA)                         FastAPI (Python)
 | GET | `/api/state` | Totals, customers, recent entries |
 | GET | `/api/customers/{id}` | One customer with all entries |
 | POST | `/api/command` | `{ "text": "...", "lang": "hi" \| "en" }` → reply + updated state |
+| POST | `/api/tts` | `{ "text": "...", "lang": "hi" \| "en" }` → MP3, used when the browser has no Hindi voice |
 | POST | `/api/reset?seed=true` | Reset the demo data (when `ALLOW_RESET` is on) |
 
 POST requests must send the header `X-BolKhata: 1`. This blocks other websites from writing to the ledger through your browser.
@@ -103,6 +105,7 @@ All of them are optional. See [`.env.example`](.env.example).
 | `SEED_DEMO` | `true` | Loads three sample customers on first start |
 | `ALLOW_RESET` | `true` | Allows `POST /api/reset` (demo convenience). Set `false` for real use. |
 | `LLM_DAILY_LIMIT` | `300` | Maximum AI helper calls per day, so a key can't run up a bill |
+| `SERVER_TTS` | `true` | Server reads replies aloud when the browser has no Hindi voice. Set `false` to use only browser voices. |
 | `DB_PATH` | `data/bolkhata.db` (`/data/bolkhata.db` in Docker) | SQLite file location |
 
 ## Security notes (prototype scope)
@@ -128,6 +131,7 @@ API flow (credit, payment, balance, reminder, undo).
 |---|---|---|---|
 | Web Speech API (Chrome/Edge) | Voice input | Free | Works only in Chrome and Edge, and needs a network connection. Next steps: Bhashini or Sarvam speech-to-text on the server. Typing already works as a fallback. |
 | `speechSynthesis` | Spoken replies | Free | The voice quality varies by device. Replies always appear as text too. |
+| edge-tts (Microsoft neural voices) | Hindi replies on devices with no Hindi voice | Free, no key | Unofficial service that could change. If it fails, the reply still shows as text. Planned: Bhashini or Sarvam text-to-speech. |
 | Anthropic Claude (optional) | Rewriting unclear sentences | Pay per use, a fraction of a paisa per sentence | The app runs fully on its rules without it |
 | WhatsApp `wa.me` links | Reminders | Free | Opens WhatsApp with the message filled in, and the shopkeeper presses send. No API account needed. |
 | FastAPI, SQLite, Docker | App | Free, open source | None |
