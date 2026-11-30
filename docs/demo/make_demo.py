@@ -52,7 +52,7 @@ SCRIPT = [
 
 def post(path, body=None):
     r = urllib.request.Request(BASE + path, data=json.dumps(body or {}).encode(),
-                               headers={"content-type": "application/json"}, method="POST")
+                               headers={"content-type": "application/json", "x-bolkhata": "1"}, method="POST")
     return json.load(urllib.request.urlopen(r))
 
 

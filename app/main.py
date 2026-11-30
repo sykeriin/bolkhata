@@ -1,13 +1,14 @@
 """BolKhata API: speak your shop's udhaar ledger."""
 from __future__ import annotations
 
+import datetime
 import json
 import os
 import urllib.request
 from pathlib import Path
 
-from fastapi import FastAPI, HTTPException
-from fastapi.responses import FileResponse
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
@@ -19,9 +20,21 @@ STATIC = ROOT / "static"
 ANTHROPIC_API_KEY = os.environ.get("ANTHROPIC_API_KEY", "").strip()
 LLM_MODEL = os.environ.get("LLM_MODEL", "claude-haiku-5-5")
 SEED_DEMO = os.environ.get("SEED_DEMO", "true").lower() != "false"
+ALLOW_RESET = os.environ.get("ALLOW_RESET", "true").lower() != "false"
+LLM_DAILY_LIMIT = int(os.environ.get("LLM_DAILY_LIMIT", "300") or 0)
+_llm_calls = {"day": "", "n": 0}
 
 app = FastAPI(title="BolKhata", version="1.0.0")
 ledger.init_db(seed=SEED_DEMO)
+
+
+@app.middleware("http")
+async def same_origin_writes(request: Request, call_next):
+    # Writes must carry a custom header. Browsers only send it from this page:
+    # a cross-site form or fetch cannot add it without a CORS preflight, which we never allow.
+    if request.method == "POST" and request.url.path.startswith("/api/")             and request.headers.get("x-bolkhata") != "1":
+        return JSONResponse({"detail": "missing X-BolKhata header"}, status_code=403)
+    return await call_next(request)
 
 
 class Command(BaseModel):
@@ -41,6 +54,12 @@ def _llm_rewrite(text: str) -> str | None:
     """Optional: ask Claude to restate an unclear sentence. Rules still do the bookkeeping."""
     if not ANTHROPIC_API_KEY:
         return None
+    today = datetime.date.today().isoformat()
+    if _llm_calls["day"] != today:
+        _llm_calls.update(day=today, n=0)
+    if _llm_calls["n"] >= LLM_DAILY_LIMIT:
+        return None  # daily budget used up; rules still work
+    _llm_calls["n"] += 1
     body = json.dumps({
         "model": LLM_MODEL, "max_tokens": 60, "system": _REWRITE_PROMPT,
         "messages": [{"role": "user", "content": text}],
@@ -99,6 +118,8 @@ def command(cmd: Command):
 
 @app.post("/api/reset")
 def reset(seed: bool = True):
+    if not ALLOW_RESET:
+        raise HTTPException(403, "reset disabled")
     ledger.reset(seed=seed)
     return ledger.state()
 

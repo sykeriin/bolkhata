@@ -2,13 +2,16 @@ services:
   bolkhata:
     build: .
     ports:
-      - "8000:8000"
+      # Only this computer can reach it. Use "8000:8000" to open it to your network.
+      - "127.0.0.1:8000:8000"
     environment:
       # Optional. Without a key the app runs fully on its built-in rules
       # and shows "AI helper: key not set".
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
       LLM_MODEL: ${LLM_MODEL:-claude-haiku-5-5}
       SEED_DEMO: ${SEED_DEMO:-true}
+      ALLOW_RESET: ${ALLOW_RESET:-true}
+      LLM_DAILY_LIMIT: ${LLM_DAILY_LIMIT:-300}
       DB_PATH: /data/bolkhata.db
     volumes:
       - bolkhata-data:/data

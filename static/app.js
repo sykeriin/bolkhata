@@ -165,7 +165,7 @@ async function send(text) {
   setMic("thinking");
   try {
     const r = await fetch("/api/command", {
-      method: "POST", headers: { "content-type": "application/json" },
+      method: "POST", headers: { "content-type": "application/json", "x-bolkhata": "1" },
       body: JSON.stringify({ text, lang }),
     });
     if (!r.ok) throw new Error(r.status);

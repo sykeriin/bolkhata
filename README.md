@@ -88,7 +88,9 @@ Browser (vanilla JS PWA)                         FastAPI (Python)
 | GET | `/api/state` | Totals, customers, recent entries |
 | GET | `/api/customers/{id}` | One customer with all entries |
 | POST | `/api/command` | `{ "text": "...", "lang": "hi" \| "en" }` → reply + updated state |
-| POST | `/api/reset?seed=true` | Reset the demo data |
+| POST | `/api/reset?seed=true` | Reset the demo data (when `ALLOW_RESET` is on) |
+
+POST requests must send the header `X-BolKhata: 1`. This blocks other websites from writing to the ledger through your browser.
 
 ## Environment variables
 
@@ -99,7 +101,16 @@ All of them are optional. See [`.env.example`](.env.example).
 | `ANTHROPIC_API_KEY` | empty | Turns on the optional AI helper for unclear sentences. Empty → "key not set". |
 | `LLM_MODEL` | `claude-haiku-5-5` | Model used by the AI helper |
 | `SEED_DEMO` | `true` | Loads three sample customers on first start |
+| `ALLOW_RESET` | `true` | Allows `POST /api/reset` (demo convenience). Set `false` for real use. |
+| `LLM_DAILY_LIMIT` | `300` | Maximum AI helper calls per day, so a key can't run up a bill |
 | `DB_PATH` | `data/bolkhata.db` (`/data/bolkhata.db` in Docker) | SQLite file location |
+
+## Security notes (prototype scope)
+
+BolKhata is built as one shop's own app running on its own device, so there are no user accounts yet.
+Docker Compose binds the app to `127.0.0.1` only, which means other machines on the network cannot read the ledger.
+Writes need a same-origin header, reset can be switched off, and AI helper calls have a daily cap.
+Before shared hosting, it needs a shop login (planned: phone OTP).
 
 ## Tests
 
