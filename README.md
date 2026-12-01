@@ -161,7 +161,7 @@ pip install -r requirements.txt pytest httpx
 python -m pytest -q
 ```
 
-There are 57 tests, covering the parser (Hindi, Hinglish, English, number words, follow-up questions), the full
+There are 58 tests, covering the parser (Hindi, Hinglish, English, number words, follow-up questions), the full
 API flow (credit, payment, balance, reminder, undo), conversation memory ("इनका"), the AI fallback (mocked),
 pay pages, webhook signatures and duplicate webhooks.
 

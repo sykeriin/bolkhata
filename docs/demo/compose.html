@@ -1,0 +1,348 @@
+<!doctype html>
+<!-- BolKhata demo video composition. make_video.py injects window.TL (the timeline) and calls
+     seek(t) for every frame at 30 fps, so every animation here is a pure function of time. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+:root{--ink:#131512;--cream:#f2f0ea;--paper:#fbf7e9;--lime:#c6f432;--limeD:#5d8a00;--orange:#e2622b;--green:#178a55;--blue:#2c62e8;--muted:#6d6f68}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1920px;height:1080px;overflow:hidden;background:var(--cream);color:var(--ink);
+  font-family:"Segoe UI Variable Display","Segoe UI","Nirmala UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.abs{position:absolute}
+#bg{position:absolute;inset:0;overflow:hidden}
+#bg i{position:absolute;border-radius:50%;filter:blur(90px);opacity:.55}
+.sec{position:absolute;inset:0;opacity:0;will-change:opacity,transform}
+/* browser window used for real app footage */
+.win{position:absolute;left:160px;top:56px;width:1600px;height:944px;border-radius:20px;background:#fff;overflow:hidden;
+  box-shadow:0 50px 120px rgba(25,35,20,.28),0 0 0 1px rgba(0,0,0,.07)}
+.bar{height:44px;background:#e8e6df;display:flex;align-items:center;padding:0 18px;gap:8px}
+.bar i{width:13px;height:13px;border-radius:50%;background:#cfccc3}
+.bar .tab{margin-left:18px;background:#fff;border-radius:9px;padding:6px 16px;font-size:15px;color:#4a4c46;font-weight:600}
+.bar .live{margin-left:auto;font-size:14px;font-weight:700;letter-spacing:.08em;color:#2f3a22;display:flex;align-items:center;gap:8px}
+.bar .live b{width:9px;height:9px;border-radius:50%;background:#2fbf5b;box-shadow:0 0 0 4px rgba(47,191,91,.18)}
+.vp{position:absolute;left:0;top:44px;width:1600px;height:900px;overflow:hidden;background:#f4f3ef}
+.cam{position:absolute;left:0;top:0;width:1600px;height:900px;transform-origin:0 0}
+.cam img{position:absolute;left:0;top:0;width:1600px;height:900px;display:block}
+.hl{position:absolute;border:4px solid var(--lime);border-radius:16px;box-shadow:0 0 0 9999px rgba(15,20,10,.0)}
+/* subtitles */
+#sub{position:absolute;left:50%;bottom:34px;transform:translateX(-50%);max-width:1500px;padding:16px 30px 18px;border-radius:18px;
+  background:rgba(16,19,14,.9);color:#fff;font-size:33px;line-height:1.25;text-align:center;opacity:0;font-weight:500}
+#sub em{display:block;font-style:normal;font-size:24px;color:#c9ccc0;margin-top:6px;font-weight:400}
+#sub small{display:block;font-size:15px;letter-spacing:.16em;font-weight:800;color:var(--lime);margin-bottom:4px}
+/* callout */
+.callout{position:absolute;left:50%;top:84px;transform:translateX(-50%);background:var(--ink);color:#fff;font-size:40px;font-weight:700;
+  padding:18px 34px;border-radius:999px;white-space:nowrap;display:flex;gap:16px;align-items:center}
+.callout b{background:var(--lime);color:var(--ink);font-size:18px;letter-spacing:.12em;padding:6px 12px;border-radius:999px}
+/* intro */
+.nb{position:absolute;background:var(--paper);border-radius:10px;overflow:hidden;box-shadow:0 30px 80px rgba(60,50,20,.25)}
+.nbin{position:absolute;left:0;top:0;width:640px;height:760px;
+  background:repeating-linear-gradient(180deg,transparent 0 79px,#c9d6ea 79px 81px);}
+.nbin:before{content:"";position:absolute;left:92px;top:0;bottom:0;width:3px;background:#e5a3a3}
+.nbin h3{position:absolute;left:120px;top:22px;font:700 44px "Segoe Print","Ink Free",cursive;color:#29406f}
+.ln{position:absolute;left:120px;font:400 42px "Segoe Print","Ink Free",cursive;color:#29406f;white-space:nowrap}
+.scrib{position:absolute;left:0;top:0}
+.stat{position:absolute;left:1110px;top:300px;width:700px}
+.stat .num{font-size:150px;font-weight:800;letter-spacing:-.04em;line-height:1}
+.stat .lab{font-size:40px;font-weight:600;margin-top:16px}
+.stat .lab2{font-size:30px;color:var(--muted);margin-top:10px}
+.tag{position:absolute;background:#fff;border:2px solid #f0c9b8;color:#b3431a;font-size:34px;font-weight:700;padding:14px 26px;border-radius:999px;
+  box-shadow:0 16px 40px rgba(120,50,20,.15);white-space:nowrap}
+.mic{position:absolute;border-radius:50%;background:var(--ink);display:flex;align-items:center;justify-content:center}
+.mic svg{width:42%;height:42%}
+.ring{position:absolute;border-radius:50%;border:3px solid var(--lime)}
+.wm{position:absolute;left:860px;top:350px}
+.wm h1{font-size:170px;font-weight:800;letter-spacing:-.045em;line-height:1}
+.wm h2{font-size:62px;font-weight:600;margin-top:12px;color:#2b3a14}
+.wm p{font-size:34px;color:var(--muted);margin-top:18px}
+/* parse */
+.bub{position:absolute;left:400px;top:300px;background:#fff;border-radius:34px;padding:34px 48px;box-shadow:0 30px 70px rgba(30,40,20,.14);
+  font-size:76px;font-weight:600;white-space:nowrap;display:flex;gap:26px;align-items:center}
+.bub:before{content:"";position:absolute;left:-18px;top:70px;border:18px solid transparent;border-right-color:#fff;border-left:0}
+.w{display:inline-block;padding:2px 10px;border-radius:16px}
+.chip{position:absolute;left:0;top:0;background:#fff;border-radius:22px;padding:16px 26px;box-shadow:0 20px 50px rgba(30,40,20,.16);
+  white-space:nowrap;font-size:48px;font-weight:700}
+.chip small{display:block;font-size:17px;letter-spacing:.16em;font-weight:800;margin-bottom:4px}
+.entry{position:absolute;background:#fff;border-radius:26px;box-shadow:0 30px 80px rgba(30,40,20,.2);overflow:hidden}
+.entry .row{position:absolute;left:0;top:0;width:820px;height:140px;display:flex;align-items:center;gap:24px;padding:0 34px}
+.av{width:74px;height:74px;border-radius:50%;background:#fde3d6;color:#c2501f;display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:700}
+.entry .nm{font-size:42px;font-weight:700}.entry .q{font-size:24px;color:var(--muted)}
+.entry .amt{margin-left:auto;text-align:right;font-size:50px;font-weight:800;color:var(--orange)}
+.entry .amt small{display:block;font-size:22px;font-weight:700}
+/* titles */
+.kick{position:absolute;left:220px;top:330px;font-size:26px;font-weight:800;letter-spacing:.2em;color:var(--limeD)}
+.big{position:absolute;left:220px;top:390px;width:1500px;font-size:96px;font-weight:800;letter-spacing:-.03em;line-height:1.08}
+.big span{display:inline-block;margin-right:.24em}
+.ghost{position:absolute;right:120px;top:120px;font-size:520px;font-weight:900;color:rgba(20,30,10,.05);letter-spacing:-.05em}
+/* phone */
+.phone{position:absolute;width:440px;height:930px;border-radius:64px;background:#0d0f0c;padding:14px;box-shadow:0 50px 120px rgba(20,30,10,.35)}
+.scr{position:relative;width:412px;height:902px;border-radius:52px;overflow:hidden;background:#ece5dd}
+.wa-h{height:120px;background:#0b5e51;color:#fff;display:flex;align-items:flex-end;gap:14px;padding:0 22px 18px}
+.wa-h .av{width:50px;height:50px;font-size:24px;background:#d9efe9;color:#0b5e51}
+.wa-h b{font-size:24px}.wa-h small{display:block;font-size:15px;opacity:.8;font-weight:400}
+.msg{position:absolute;right:16px;top:170px;width:330px;background:#dcf8c6;border-radius:16px 4px 16px 16px;padding:14px 16px 26px;font-size:20px;line-height:1.35;
+  box-shadow:0 2px 3px rgba(0,0,0,.08);white-space:pre-wrap}
+.msg u{color:#1a64c8;text-decoration:none;border-bottom:2px solid rgba(26,100,200,.35);word-break:break-all}
+.msg .tm{position:absolute;right:12px;bottom:6px;font-size:13px;color:#667}
+.pp{position:absolute;left:0;top:0;width:412px;height:902px;object-fit:cover}
+.tap{position:absolute;width:90px;height:90px;margin:-45px 0 0 -45px;border-radius:50%;background:rgba(198,244,50,.45);border:3px solid #9bc11e}
+.side{position:absolute;left:1080px;top:300px;width:720px}
+.side div{font-size:52px;font-weight:800;letter-spacing:-.02em;line-height:1.15;margin-bottom:34px;display:flex;gap:22px;align-items:flex-start}
+.side div em{font-style:normal;flex:none;width:56px;height:56px;border-radius:50%;background:var(--ink);color:var(--lime);font-size:26px;display:flex;align-items:center;justify-content:center;margin-top:4px}
+.coin{position:absolute;width:150px;height:150px;margin:-75px 0 0 -75px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#f9ffd8,#c6f432 55%,#8bb514);
+  display:flex;align-items:center;justify-content:center;font-size:40px;font-weight:900;color:#203000;box-shadow:0 18px 40px rgba(80,110,0,.4)}
+.burst{position:absolute;border-radius:50%;border:6px solid var(--green)}
+/* architecture */
+.node{position:absolute;top:400px;width:300px;height:220px;background:#fff;border-radius:28px;box-shadow:0 24px 60px rgba(30,40,20,.14);padding:26px;text-align:left}
+.node small{font-size:17px;font-weight:800;letter-spacing:.14em;color:var(--muted)}
+.node h4{font-size:36px;font-weight:800;line-height:1.1;margin-top:10px}
+.node p{font-size:21px;color:var(--muted);margin-top:10px;line-height:1.3}
+.node.dark{background:var(--ink);color:#fff}.node.dark small{color:var(--lime)}.node.dark p{color:#c9ccc0}
+.badge{position:absolute;padding:10px 18px;border-radius:999px;font-size:22px;font-weight:800;white-space:nowrap}
+.archt{position:absolute;left:150px;top:150px;font-size:70px;font-weight:800;letter-spacing:-.03em}
+.note{position:absolute;font-size:30px;font-weight:700;background:#fff;border-radius:20px;padding:18px 26px;box-shadow:0 20px 50px rgba(30,40,20,.14);white-space:nowrap}
+/* proof */
+.card{position:absolute;top:250px;width:500px;height:620px;border-radius:32px;background:#fff;box-shadow:0 30px 80px rgba(30,40,20,.16);overflow:hidden;padding:40px}
+.card h5{font-size:22px;letter-spacing:.16em;font-weight:800;color:var(--muted)}
+.card .h{font-size:50px;font-weight:800;letter-spacing:-.02em;line-height:1.08;margin-top:14px}
+.term{margin-top:36px;background:#0f120d;border-radius:18px;padding:26px;font:500 26px Consolas,monospace;color:#d9f5a0;height:300px;line-height:1.6;white-space:pre}
+.term span{color:#8f9488}
+.n58{font-size:220px;font-weight:900;letter-spacing:-.06em;line-height:1;margin-top:40px;color:var(--green)}
+.checks{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.checks i{width:26px;height:26px;border-radius:7px;background:var(--green)}
+/* end */
+.endbg{position:absolute;inset:0;background:radial-gradient(1200px 700px at 30% 40%,#24361a,#0f130d)}
+.end h1{position:absolute;left:0;right:0;top:330px;text-align:center;color:#fff;font-size:180px;font-weight:800;letter-spacing:-.05em}
+.end h2{position:absolute;left:0;right:0;top:540px;text-align:center;color:var(--lime);font-size:64px;font-weight:600}
+.end .urls{position:absolute;left:0;right:0;top:700px;display:flex;justify-content:center;gap:28px}
+.end .urls span{color:#fff;font-size:34px;font-weight:600;border:2px solid rgba(255,255,255,.25);border-radius:999px;padding:14px 30px}
+</style>
+</head>
+<body>
+<div id="bg"><i id="b1"></i><i id="b2"></i><i id="b3"></i></div>
+<div id="stage"></div>
+<div id="sub"></div>
+<script>
+const MIC='<svg viewBox="0 0 24 24" fill="none" stroke="#c6f432" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="2.5" width="6" height="12" rx="3" fill="#c6f432"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3.5"/></svg>';
+const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)), P=(t,a,b)=>cl((t-a)/(b-a)), L=(a,b,p)=>a+(b-a)*p;
+const eo=x=>1-Math.pow(1-x,3), eio=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
+const bk=x=>{const c=1.9;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
+const $=(el,q)=>el.querySelector(q), $$=(el,q)=>[...el.querySelectorAll(q)];
+const css=(el,o)=>{for(const k in o) el.style[k]=o[k]};
+const TL=window.TL;
+const stage=document.getElementById('stage');
+const FPS=30;
+
+function winHTML(tab){return `<div class="win"><div class="bar"><i></i><i></i><i></i><span class="tab">${tab||'BolKhata · Sharma Kirana Store'}</span>
+  <span class="live"><b></b>REAL APP · LIVE AI REPLIES</span></div><div class="vp"><div class="cam"><img class="shot"><div class="hl"></div></div></div></div>`}
+// image loading: resolve when the frame is decoded so screenshots never catch a blank
+function setImg(img,src){ if(img.getAttribute('src')===src) return img.decode().catch(()=>{}); img.src=src; return img.decode().catch(()=>{}); }
+function clipFrame(s,lt){ // map section time to clip time through the play/hold segments
+  let acc=0, ct=0;
+  for(const g of s.segs){ if(lt<acc+g.dur){ ct = g.hold!=null ? g.hold : g.c0+(lt-acc); return frameSrc(s,ct);} acc+=g.dur;
+    ct = g.hold!=null ? g.hold : g.c1; }
+  return frameSrc(s,ct);
+}
+function frameSrc(s,ct){const i=Math.max(0,Math.min(s.nframes-1,Math.floor(ct*FPS)));return `${s.scene}/f${String(i).padStart(5,'0')}.jpg`}
+
+// ---------- section builders
+const B={
+intro(el,s){el.innerHTML=`
+  <div class="nb"><div class="nbin"><h3>Udhaar — Nov</h3>
+   ${['Mohan &nbsp;— 320','Gupta ji — 1200','Sunita — 450','Ramesh — 80 ??','Pappu — 150 (diya?)','Kamla — 600'].map((t,i)=>`<div class="ln" style="top:${100+i*80}px">${t}</div>`).join('')}
+   <svg class="scrib" width="640" height="760"><path d="M110 268 q60 -26 120 0 t120 0 t120 0 t120 0" stroke="#c0392b" stroke-width="5" fill="none" stroke-linecap="round"/>
+   <path d="M110 428 q60 -26 120 0 t120 0 t120 0" stroke="#c0392b" stroke-width="5" fill="none" stroke-linecap="round"/></svg></div></div>
+  <div class="stat"><div class="num">0</div><div class="lab">kirana shops in India</div><div class="lab2">Most still keep udhaar in a notebook.</div></div>
+  <div class="tag" style="left:1110px;top:300px">Pages get lost</div><div class="tag" style="left:1180px;top:440px">Payments get forgotten</div>
+  <div class="tag" style="left:1110px;top:580px">Asking for money is awkward</div>
+  <div class="ring"></div><div class="ring"></div><div class="ring"></div>
+  <div class="mic">${MIC}</div>
+  <div class="wm"><h1>BolKhata</h1><h2>बोलो, खाता लिखो</h2><p>Say it. The khata writes itself.</p></div>`;
+  $$(el,'.scrib path').forEach(p=>{const n=p.getTotalLength();p.style.strokeDasharray=n;p.dataset.n=n});
+},
+parse(el,s){el.innerHTML=`<div class="mic" style="left:240px;top:330px;width:120px;height:120px">${MIC}</div>
+  <div class="bub">${s.words.map(w=>`<span class="w">${w[0]}</span>`).join('')}</div>
+  ${s.chips.map(c=>`<div class="chip"><small style="color:${c[2]}">${c[0]}</small>${c[1]}</div>`).join('')}
+  <div class="entry"><div class="row"><div class="av">म</div><div><div class="nm">मोहन</div><div class="q">“मोहन को दो सौ रुपये उधार दिए”</div></div>
+   <div class="amt">₹200<small>उधार · credit</small></div></div>
+   <div class="vp" style="opacity:0"><div class="cam"><img class="shot"></div></div></div>`;
+},
+clip(el,s){el.innerHTML=winHTML();},
+zoom(el,s){el.innerHTML=winHTML()+`<div class="callout"><b>${s.kicker}</b>${s.callout}</div>`;},
+title(el,s){el.innerHTML=`<div class="ghost">${s.num}</div><div class="kick">${s.kicker}</div>
+  <div class="big">${s.text.split(' ').map(w=>`<span>${w}</span>`).join('')}</div>`;},
+phone(el,s){el.innerHTML=`<div class="phone" style="left:520px;top:75px"><div class="scr">
+   <div class="wa-h"><div class="av">म</div><div><b>Mohan</b><small>online</small></div></div>
+   <div class="msg">${s.msg}<span class="tm">7:42 pm ✓✓</span></div>
+   <img class="pp p1" src="shots/paypage.png"><img class="pp p2" src="shots/paypage_done.png">
+   <div class="tap"></div></div></div>
+   <div class="burst"></div><div class="coin">₹520</div>
+   <div class="side"><div><em>1</em>Reminder goes out on WhatsApp</div><div><em>2</em>A UPI link made for Mohan</div><div><em>3</em>He pays from any UPI app</div></div>`;},
+arch(el,s){const N=[['VOICE','Shopkeeper speaks','Hindi, Hinglish or English'],['SPEECH → TEXT','In the browser','Web Speech API, no server'],
+   ['AI READS MEANING','Groq LLM','Name, amount, intent + why'],['RULES GUARD MONEY','Rules engine','No amount nobody said'],['LEDGER','SQLite khata','Every entry, every reason']];
+  el.innerHTML=`<div class="archt">How it understands</div>
+   <svg class="abs" style="left:0;top:0" width="1920" height="1080"><path class="wire" d="M300 510 H1620" stroke="#c4c7bb" stroke-width="5" fill="none" stroke-dasharray="1320" />
+   <path class="by" d="M610 400 C 680 230, 1240 230, 1310 400" stroke="var(--green)" stroke-width="6" fill="none" stroke-dasharray="14 12"/></svg>
+   ${N.map((n,i)=>`<div class="node ${i==3?'dark':''}" style="left:${110+i*350}px"><small>${n[0]}</small><h4>${n[1]}</h4><p>${n[2]}</p></div>`).join('')}
+   <div class="pkt abs" style="width:28px;height:28px;border-radius:50%;background:var(--lime);border:4px solid var(--ink);margin:-14px 0 0 -14px"></div>
+   <div class="note n1" style="left:1080px;top:690px">AI says ₹5,000, you said ₹500 → <span style="color:var(--orange)">rejected</span></div>
+   <div class="badge b1" style="left:830px;top:360px;background:#fde3d6;color:#b3431a">AI KEY NOT SET</div>
+   <div class="note n2" style="left:560px;top:820px;background:var(--ink);color:#fff">No key? <span style="color:var(--lime)">The rules run the whole shop.</span></div>`;},
+proof(el,s){el.innerHTML=`<div class="archt">Built to be checked</div>
+   <div class="card" style="left:150px"><h5>RUNS ANYWHERE</h5><div class="h">One command.<br>No keys needed.</div>
+     <div class="term"><span>$</span> <i class="ty"></i></div></div>
+   <div class="card" style="left:710px;background:#e9e7e0;padding:0"><img src="shots/mobile.png" style="width:100%;display:block"></div>
+   <div class="card" style="left:1270px"><h5>AUTOMATED TESTS</h5><div class="h">Every flow in<br>this video</div><div class="n58">0</div><div class="checks">${'<i></i>'.repeat(58)}</div></div>`;},
+end(el,s){el.innerHTML=`<div class="endbg"></div><div class="mic" style="left:885px;top:150px;width:150px;height:150px">${MIC}</div>
+   <div class="end"><h1>BolKhata</h1><h2>बोलो, खाता लिखो</h2><div class="urls"><span>bolkhata-iota.vercel.app</span><span>github.com/sykeriin/bolkhata</span></div></div>`;},
+};
+
+// ---------- per-frame renderers (lt = seconds into the section)
+function camTo(cam,hl,r,p){ // zoom the 1600x900 viewport onto region r (1440x810 coords)
+  const k=1600/1440, rw=(r[2]-r[0])*k, rh=(r[3]-r[1])*k;
+  const Z=Math.min(1600/rw,900/rh,2.4)*0.9, cx=(r[0]+r[2])/2*k, cy=(r[1]+r[3])/2*k;
+  const z=L(1,Z,p), tx=L(0,800-Z*cx,p), ty=L(0,450-Z*cy,p);
+  cam.style.transform=`translate(${tx}px,${ty}px) scale(${z})`;
+  if(hl) css(hl,{left:r[0]*k-10+'px',top:r[1]*k-10+'px',width:rw+20+'px',height:rh+20+'px',borderWidth:4/z+'px'});
+}
+const R={
+intro(el,lt,s){const m=s.marks, nb=$(el,'.nb'), inn=$(el,'.nbin');
+  const a=eo(P(lt,0.1,1.1)), mo=eio(P(lt,m.n3,m.n3+1.2));
+  // notebook rect morphs into the mic circle
+  const x=L(330,870,mo), y=L(170,400,mo), w=L(640,180,mo), h=L(760,180,mo);
+  css(nb,{left:x+'px',top:y+'px',width:w+'px',height:h+'px',borderRadius:L(10,90,eio(P(lt,m.n3+.2,m.n3+1.2)))+'px',
+    background:mo>.5?'#131512':'#fbf7e9',opacity:a,transform:`translateY(${(1-a)*60}px) rotate(${L(-3,0,mo)+(lt>m.n2&&lt<m.n3?Math.sin(lt*40)*.25*P(lt,m.n2,m.n2+.3)*(1-P(lt,m.n2+.6,m.n2+.9)):0)}deg)`});
+  css(inn,{opacity:1-P(lt,m.n3,m.n3+.5),transform:`scale(${L(1,.3,mo)})`,transformOrigin:'0 0'});
+  $$(el,'.ln').forEach((ln,i)=>{const p=P(lt,.7+i*.42,1.15+i*.42);ln.style.clipPath=`inset(0 ${(1-p)*100}% 0 0)`});
+  $$(el,'.scrib path').forEach((p,i)=>{const q=eo(P(lt,m.n2+.6+i*.5,m.n2+1.1+i*.5));p.style.strokeDashoffset=p.dataset.n*(1-q)});
+  const st=$(el,'.stat'), sp=eo(P(lt,1.4,3.6)), so=1-P(lt,m.n2-.2,m.n2+.3);
+  css(st,{opacity:P(lt,1.2,1.8)*so,transform:`translateY(${(1-P(lt,1.2,2))*30}px)`});
+  const n=Math.round(10000000*sp); $(st,'.num').textContent=(n>=10000000?'1 crore+':n.toLocaleString('en-IN'));
+  $$(el,'.tag').forEach((t,i)=>{const p=P(lt,m.n2+i*.9,m.n2+i*.9+.45), o=1-P(lt,m.n3-.1,m.n3+.3);
+    css(t,{opacity:Math.min(p*3,1)*o,transform:`scale(${L(.6,1,bk(p))}) rotate(${(i-1)*2}deg)`})});
+  const mic=$(el,'.mic'), mi=P(lt,m.n3+.9,m.n3+1.3), sl=eio(P(lt,m.n3+1.6,m.n3+2.5));
+  const mx=L(960,520,sl), my=L(490,490,sl), ms=L(180,240,sl);
+  css(mic,{opacity:mi,left:mx-ms/2+'px',top:my-ms/2+'px',width:ms+'px',height:ms+'px'});
+  css(nb,{visibility:mi>=1?'hidden':'visible'});
+  $$(el,'.ring').forEach((r,i)=>{const q=((lt-m.n3-1.3)/1.8+i/3)%1, on=lt>m.n3+1.3;
+    const d=ms*(1+q*1.4); css(r,{opacity:on?(1-q)*.8:0,left:mx-d/2+'px',top:my-d/2+'px',width:d+'px',height:d+'px'})});
+  const wm=$(el,'.wm'); [...wm.children].forEach((c,i)=>{const p=eo(P(lt,m.n3+2+i*.3,m.n3+2.7+i*.3));
+    css(c,{opacity:p,transform:`translateX(${(1-p)*-40}px)`,clipPath:`inset(0 ${(1-p)*100}% 0 0)`})});
+},
+parse(el,lt,s,dur){const m0=dur-1.5, bub=$(el,'.bub'), ws=$$(el,'.w');
+  const bp=P(lt,.1,.6); css(bub,{opacity:Math.min(1,bp*2)*(1-P(lt,4.6,5.2)),transform:`scale(${L(.9,1,bk(bp))}) translateY(${-P(lt,4.6,5.2)*40}px)`});
+  css($(el,'.mic'),{opacity:P(lt,0,.4)*(1-P(lt,4.6,5.2)),transform:`scale(${1+.06*Math.sin(lt*9)*(lt<2.4?1:0)})`});
+  ws.forEach((w,i)=>{const p=eo(P(lt,.5+i*.35,.9+i*.35)), key=s.words[i][1], hi=P(lt,2.1+i*.12,2.5+i*.12);
+    css(w,{opacity:p*(key?1:L(1,.28,hi)),transform:`translateY(${(1-p)*30}px)`,
+      background:key?`color-mix(in srgb, ${key} ${hi*16}%, transparent)`:'transparent',color:key&&hi>0?key:'inherit'})});
+  // chips fly out of their words
+  const br=bub.getBoundingClientRect(), chips=$$(el,'.chip'), keyIdx=s.words.map((w,i)=>w[1]?i:-1).filter(i=>i>=0);
+  const dest=[[360,620],[800,620],[1240,620]], mrg=eio(P(lt,5.0,5.8));
+  chips.forEach((c,j)=>{const wr=ws[keyIdx[j]].getBoundingClientRect(), p=eio(P(lt,3.0+j*.3,3.9+j*.3));
+    const sx=wr.left+wr.width/2-c.offsetWidth/2, sy=wr.top+wr.height/2-c.offsetHeight/2;
+    let x=L(sx,dest[j][0],p), y=L(sy,dest[j][1],p)-Math.sin(p*Math.PI)*90;
+    x=L(x,960-c.offsetWidth/2,mrg); y=L(y,560-c.offsetHeight/2,mrg);
+    css(c,{opacity:Math.min(1,P(lt,3.0+j*.3,3.2+j*.3)*3)*(1-P(lt,5.4,5.8)),transform:`translate(${x}px,${y}px) scale(${L(.7,1,P(lt,3.0+j*.3,3.6+j*.3))*L(1,.6,mrg)})`})});
+  // the three chips become one ledger entry, which grows into the app window
+  const en=$(el,'.entry'), ep=bk(P(lt,5.4,6.0)), mo=eio(P(lt,m0,dur-.15));
+  const ex=L(550,160,mo), ey=L(490,56,mo), ew=L(820,1600,mo), eh=L(140,944,mo);
+  css(en,{opacity:P(lt,5.4,5.6),left:ex+'px',top:ey+'px',width:ew+'px',height:eh+'px',borderRadius:L(26,20,mo)+'px',
+    transform:`scale(${mo>0?1:L(.6,1,ep)})`});
+  css($(en,'.row'),{opacity:1-P(lt,m0,m0+.4)});
+  const vp=$(en,'.vp'); css(vp,{opacity:P(lt,m0+.6,dur-.1),top:L(0,44,mo)+'px',transform:`scale(${ew/1600})`,transformOrigin:'0 0'});
+  return setImg($(en,'.shot'),s.first);
+},
+clip(el,lt,s,dur){const win=$(el,'.win'), a=s.enter?eo(P(lt,0,.7)):1;
+  css(win,{transform:`translateY(${(1-a)*90}px) scale(${L(.93,1,a)})`});
+  if(s.enter) el.style.opacity=Math.min(el.style.opacity,P(lt,0,.4));
+  const cam=$(el,'.cam'), z=1+.025*P(lt,0,dur); cam.style.transform=`translate(${800*(1-z)}px,${450*(1-z)}px) scale(${z})`;
+  $(el,'.hl').style.display='none';
+  return setImg($(el,'.shot'),clipFrame(s,lt));
+},
+zoom(el,lt,s,dur){const cam=$(el,'.cam'), p=eio(P(lt,.25,1.5)), back=eio(P(lt,dur-1.1,dur-.1));
+  camTo(cam,$(el,'.hl'),s.region,p*(1-back*.0));
+  $(el,'.hl').style.opacity=P(lt,1.3,1.7);
+  const co=$(el,'.callout'), cp=P(lt,1.1,1.6); css(co,{opacity:cp,transform:`translateX(-50%) translateY(${(1-eo(cp))*-30}px) scale(${L(.9,1,bk(cp))})`});
+  return setImg($(el,'.shot'),s.still);
+},
+title(el,lt,s,dur){$$(el,'.big span').forEach((w,i)=>{const p=eo(P(lt,.15+i*.07,.65+i*.07));
+    css(w,{opacity:p,transform:`translateY(${(1-p)*70}px)`,filter:`blur(${(1-p)*8}px)`})});
+  const k=$(el,'.kick'), kp=eo(P(lt,0,.5)); css(k,{opacity:kp,transform:`translateX(${(1-kp)*-30}px)`});
+  css($(el,'.ghost'),{transform:`translateY(${-lt*14}px)`,opacity:P(lt,0,.6)});
+},
+phone(el,lt,s,dur){const m=s.marks, ph=$(el,'.phone'), a=eo(P(lt,0,.8));
+  css(ph,{transform:`translateY(${(1-a)*120}px) rotate(${L(-6,0,a)}deg)`});
+  const msg=$(el,'.msg'), mp=P(lt,.5,1.0); css(msg,{opacity:mp,transform:`scale(${L(.8,1,bk(mp))})`,transformOrigin:'100% 0'});
+  const p1=$(el,'.p1'), p2=$(el,'.p2'), sl=eio(P(lt,m.tap1+.3,m.tap1+.9));
+  css(p1,{transform:`translateX(${(1-sl)*412}px)`});
+  css(p2,{transform:`translateX(${(1-sl)*412}px)`,opacity:P(lt,m.tap2+.35,m.tap2+.6)});
+  const tap=$(el,'.tap'); let tp=-1,tx=0,ty=0;
+  if(lt>m.tap1-.2&&lt<m.tap1+.5){tp=P(lt,m.tap1-.2,m.tap1+.5);const u=$(el,'.msg u'),sc=$(el,'.scr');
+    if(u){const ur=u.getBoundingClientRect(),sr=sc.getBoundingClientRect();tx=ur.left-sr.left+Math.min(ur.width,300)/2;ty=ur.top-sr.top+ur.height/2}else{tx=200;ty=330}}
+  if(lt>m.tap2-.2&&lt<m.tap2+.5){tp=P(lt,m.tap2-.2,m.tap2+.5);tx=218;ty=902*.728}
+  css(tap,{opacity:tp<0?0:Math.sin(tp*Math.PI),left:tx+'px',top:ty+'px',transform:`scale(${L(.5,1.3,tp)})`});
+  const bu=$(el,'.burst'), bp=P(lt,m.tap2+.5,m.tap2+1.3); const d=L(100,600,eo(bp));
+  css(bu,{opacity:bp>0?1-bp:0,left:740-d/2+'px',top:540-d/2+'px',width:d+'px',height:d+'px'});
+  // ₹520 leaves the phone for the shop's khata
+  const co=$(el,'.coin'), cp=P(lt,m.coin,dur-.05), ce=eio(cp);
+  css(co,{opacity:cp>0?Math.min(1,cp*6):0,left:L(740,2050,ce)+'px',top:L(500,160,ce)-Math.sin(ce*Math.PI)*220+'px',
+    transform:`scale(${L(.4,1.2,eo(P(lt,m.coin,m.coin+.35)))}) rotate(${ce*540}deg)`});
+  $$(el,'.side div').forEach((d,i)=>{const t=[.4,m.tap1,m.tap2][i], p=eo(P(lt,t,t+.5));
+    css(d,{opacity:p*(1-P(lt,m.coin,m.coin+.4)*.0),transform:`translateX(${(1-p)*50}px)`})});
+},
+arch(el,lt,s,dur){const m=s.marks, nodes=$$(el,'.node');
+  css($(el,'.archt'),{opacity:P(lt,0,.5),transform:`translateY(${(1-eo(P(lt,0,.6)))*30}px)`});
+  nodes.forEach((n,i)=>{const p=P(lt,.3+i*.35,.8+i*.35); css(n,{opacity:Math.min(1,p*2)*(i==2?L(1,.35,P(lt,m.nokey,m.nokey+.4)):1),
+    transform:`translateY(${(1-bk(p))*60}px) scale(${i==3&&lt>m.guard&&lt<m.guard+.6?1.05:1})`})});
+  const wire=$(el,'.wire'); wire.style.strokeDashoffset=1320*(1-eio(P(lt,.4,2.2)));
+  const by=$(el,'.by'); css(by,{opacity:P(lt,m.nokey+.5,m.nokey+.9)}); by.style.strokeDashoffset=-lt*30;
+  const pk=$(el,'.pkt'); let px, py;
+  const cyc=(lt-2.2)%3.2/3.2;
+  if(lt>m.nokey+.6){ // packet hops over the AI node via the green bypass
+    const q=(lt-m.nokey-.6)%2.6/2.6; if(q<.2){px=L(260,610,q/.2);py=L(510,400,q/.2)}else if(q<.65){const u=(q-.2)/.45;const bx=t=>Math.pow(1-t,3)*610+3*Math.pow(1-t,2)*t*680+3*(1-t)*t*t*1240+t*t*t*1310;
+      const byy=t=>Math.pow(1-t,3)*400+3*Math.pow(1-t,2)*t*230+3*(1-t)*t*t*230+t*t*t*400; px=bx(u);py=byy(u)}else{px=L(1310,1660,(q-.65)/.35);py=L(400,510,P(q,.65,.75))}
+  } else {px=L(260,1660,Math.max(0,cyc));py=510}
+  css(pk,{opacity:lt>2.2?1:0,left:px+'px',top:py+'px'});
+  const n1=$(el,'.n1'), a1=P(lt,m.guard,m.guard+.4); css(n1,{opacity:a1*(1-P(lt,m.nokey-.3,m.nokey)),transform:`translateY(${(1-eo(a1))*20}px)`});
+  const b1=$(el,'.b1'), a2=P(lt,m.nokey,m.nokey+.3); css(b1,{opacity:a2,transform:`scale(${L(.6,1,bk(a2))})`});
+  const n2=$(el,'.n2'), a3=P(lt,m.nokey+.9,m.nokey+1.3); css(n2,{opacity:a3,transform:`translateY(${(1-eo(a3))*20}px)`});
+},
+proof(el,lt,s,dur){css($(el,'.archt'),{opacity:P(lt,0,.5)});
+  $$(el,'.card').forEach((c,i)=>{const p=eo(P(lt,.2+i*.3,.9+i*.3)); css(c,{opacity:p,transform:`translateY(${(1-p)*120}px) rotate(${(1-p)*(i-1)*4}deg)`})});
+  const cmd='docker compose up', k=Math.floor(cmd.length*P(lt,.9,2.1));
+  $(el,'.ty').innerHTML=cmd.slice(0,k)+(lt>2.4?`\n\n<span>→</span> localhost:8000\n<span>→</span> AI: key not set\n<span>→</span> khata ready ✓`:'');
+  const n=Math.round(58*eo(P(lt,1.0,2.6))); $(el,'.n58').textContent=n;
+  $$(el,'.checks i').forEach((c,i)=>c.style.opacity=i<n?1:.12);
+},
+end(el,lt,s,dur){const p=eo(P(lt,.2,1)); css($(el,'.mic'),{transform:`scale(${L(.4,1,bk(P(lt,0,.7)))})`});
+  const h=$(el,'h1'), h2=$(el,'h2'), u=$(el,'.urls');
+  css(h,{opacity:p,transform:`translateY(${(1-p)*40}px)`,letterSpacing:L(.05,-.05,p)+'em'});
+  css(h2,{opacity:P(lt,.8,1.3)}); css(u,{opacity:P(lt,1.4,1.9),transform:`translateY(${(1-eo(P(lt,1.4,1.9)))*20}px)`});
+},
+};
+
+const els=TL.sections.map(s=>{const el=document.createElement('div'); el.className='sec'; stage.appendChild(el); B[s.kind](el,s); return el;});
+const sub=document.getElementById('sub');
+window.seek=async function(t){
+  const waits=[];
+  TL.sections.forEach((s,i)=>{const el=els[i], lt=t-s.t0, on=lt>=-0.001&&lt<s.dur;
+    if(!on){el.style.display='none';return} el.style.display='block';
+    const fi=s.fadeIn===0?1:P(lt,0,s.fadeIn||.35), fo=s.fadeOut===0?1:1-P(lt,s.dur-(s.fadeOut||.35),s.dur);
+    el.style.opacity=Math.min(fi,fo); el.style.transform=s.fadeOut===0?'':`scale(${L(1,1.02,1-fo)})`;
+    const w=R[s.kind](el,lt,s,s.dur); if(w) waits.push(w);
+  });
+  // subtitles (absolute times)
+  const cur=TL.subs.find(x=>t>=x.t0&&t<x.t1);
+  if(cur){sub.innerHTML=`<small>${cur.who}</small>${cur.text}`; sub.style.opacity=Math.min(P(t,cur.t0,cur.t0+.2),1-P(t,cur.t1-.2,cur.t1));}
+  else sub.style.opacity=0;
+  // soft moving light behind everything
+  const b=[['#d9f59a',300,200],['#bfe3c8',1500,800],['#f6dcc4',1600,150]];
+  b.forEach((c,i)=>{const e=document.getElementById('b'+(i+1)); css(e,{background:c[0],width:'760px',height:'760px',
+    left:c[1]-380+Math.sin(t*.21+i*2)*160+'px',top:c[2]-380+Math.cos(t*.17+i)*120+'px'})});
+  document.getElementById('bg').style.opacity=TL.sections.some(s=>s.kind==='end'&&t>=s.t0)?0:1;
+  await Promise.all(waits);
+};
+window.ready=document.fonts.ready.then(()=>true);
+</script>
+</body>
+</html>

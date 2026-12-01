@@ -31,6 +31,10 @@
   th { text-align: left; font-size: 14px; text-transform: uppercase; letter-spacing: .8px; color: var(--muted); padding: 6px 10px; border-bottom: 2px solid var(--line); }
   td { padding: 9px 10px; border-bottom: 1px solid var(--line); vertical-align: top; line-height: 1.35; }
   td b { font-weight: 700; }
+  .dense td { font-size: 15px; padding: 6px 9px; line-height: 1.28; }
+  .dense th { font-size: 12.5px; }
+  .tight .say, .tight .bot { font-size: 17px; padding: 8px 14px; }
+  .tight .flow { gap: 9px; }
   .quote { font-size: 26px; font-weight: 600; line-height: 1.35; border-left: 5px solid var(--mic); padding-left: 20px; }
   .flow { display: flex; flex-direction: column; gap: 12px; }
   .say { background: #efe9dc; border-radius: 14px 14px 4px 14px; padding: 10px 16px; align-self: flex-end; font-size: 20px; max-width: 90%; }
@@ -100,21 +104,23 @@
 <!-- 4 -->
 <section class="s">
   <p class="k">The solution: one core flow, end to end</p>
-  <h1>Speak → khata updated → balance spoken back → reminder ready</h1>
-  <div class="grid2" style="grid-template-columns: 1.1fr .9fr">
+  <h1>Speak → khata updated → reminder sent → payment books itself</h1>
+  <div class="grid2 tight" style="grid-template-columns: 1.1fr .9fr">
     <div class="flow">
       <div class="say">🎙 "रमेश को दो सौ रुपये उधार दिए"</div>
       <div class="bot">🔊 "नया खाता: रमेश। ₹200 उधार लिखा।"</div>
       <div class="say">🎙 "सुनीता ने 300 जमा किए"</div>
       <div class="bot">🔊 "सुनीता से ₹300 जमा हुए। अब बाकी ₹300।"</div>
       <div class="say">🎙 "गुप्ता जी को याद दिलाओ"</div>
-      <div class="bot">🔊 "गुप्ता जी के लिए ₹1,200 का रिमाइंडर तैयार है।" → <b>WhatsApp</b> button opens a polite message with the exact amount</div>
+      <div class="bot">🔊 "गुप्ता जी के लिए ₹1,200 का रिमाइंडर तैयार है।" → <b>WhatsApp</b> message with the exact amount and a <b>UPI pay link</b></div>
+      <div class="bot">💸 Customer pays from any UPI app → "गुप्ता जी ने UPI से ₹1,200 भेजे। हिसाब बराबर।" Nobody typed anything.</div>
     </div>
     <div>
       <ul>
         <li><b>Credit, payment, balance, total, today's summary, reminder, undo, save phone number</b>: eight spoken commands cover the whole ledger.</li>
         <li><b>Follow-up questions</b> when a sentence is half-said: "सुनीता को उधार" → "सुनीता के लिए कितने रुपये?" → "450".</li>
-        <li><b>Fuzzy names</b>: "Gupta", "गुप्ता जी" and "gupta ji" are the same customer.</li>
+        <li><b>Fuzzy names and memory</b>: "गुप्ता जी" and "gupta ji" are the same customer; "इनका नया खाता बनाइए" knows who "इनका" is. A new name is never written without asking first.</li>
+        <li><b>Every entry explains itself</b>: one line under each reply says which words decided it.</li>
         <li><b>Mistakes are one word away</b>: "गलती हटाओ" removes the last spoken entry.</li>
       </ul>
     </div>
@@ -130,7 +136,7 @@
     <img class="shot" src="screenshot.png" alt="BolKhata desktop screen" style="width:850px;height:450px;object-fit:cover;object-position:top" />
     <img class="shot" src="screenshot-mobile.png" alt="BolKhata phone screen" style="width:220px;height:450px;object-fit:cover;object-position:top" />
   </div>
-  <p style="margin-top:12px;font-size:17px" class="muted">Mic button with live captions, spoken replies, khata of customers with balances, recent entries with the exact sentence that created them, customer sheet with WhatsApp reminder. Hindi and English interface. Works on phone and desktop.</p>
+  <p style="margin-top:12px;font-size:17px" class="muted">Mic button with live captions, spoken replies with a one-line reason, khata of customers with balances, recent entries with the exact sentence that created them, WhatsApp reminders with a UPI pay link, and payments that appear in the khata by themselves. Hindi and English interface. Works on phone and desktop.</p>
   <div class="foot"><span>BolKhata · बोलो, खाता लिखो</span><span>5</span></div>
 </section>
 
@@ -164,15 +170,15 @@
 <!-- 7 -->
 <section class="s">
   <p class="k">How it works</p>
-  <h1>Small, explainable, and it works without any API key</h1>
+  <h1>AI reads the meaning. Rules guard the money.</h1>
   <div class="grid3">
-    <div class="card"><h2>1 · Browser</h2><p>Speech recognition (Web Speech API, hi-IN / en-IN) with live captions. Speech synthesis reads the reply aloud. Plain HTML, CSS and JavaScript, installable as a web app.</p></div>
-    <div class="card"><h2>2 · Understanding</h2><p>A rule-based parser in Python: Devanagari-to-Latin transliteration, Hindi and English number words, intent words (उधार, जमा, बाकी, याद दिलाओ, undo), and name extraction around particles like ko, ne, se, ka.</p></div>
-    <div class="card"><h2>3 · Khata</h2><p>FastAPI and SQLite. Fuzzy customer matching, balances, today's totals, a 2-minute follow-up slot for half-said commands, safe undo, WhatsApp reminder links.</p></div>
+    <div class="card"><h2>1 · Browser</h2><p>Speech recognition (Web Speech API, hi-IN / en-IN) with live captions. Replies are spoken aloud, with a server voice when the phone has no Hindi voice.</p></div>
+    <div class="card"><h2>2 · Understanding</h2><p>Groq reads intent, name and amount. A Python rules parser (Hindi number words, उधार / जमा / बाकी, names around ko, ne, se) checks it and runs alone without a key.</p></div>
+    <div class="card"><h2>3 · Khata and payments</h2><p>FastAPI and SQLite. Fuzzy names, follow-up questions, safe undo. A private UPI pay page per customer; a signed Razorpay webhook books the payment, never twice.</p></div>
   </div>
   <div class="card" style="margin-top:22px">
-    <h2>Optional AI helper (off by default)</h2>
-    <p>If an <b>ANTHROPIC_API_KEY</b> is set, sentences the rules cannot understand are rewritten by Claude Haiku into one standard command, and the same rules then do the bookkeeping. The model never writes to the ledger directly. Without a key the screen shows "AI helper: key not set" and everything else keeps working. Ships with 27 automated tests and starts with <b>docker compose up</b>.</p>
+    <h2>AI understanding with a money guard</h2>
+    <p>If the model names an amount nobody said, the rules' reading wins, so AI can never invent money. With no key, an error or the daily cap reached, the rules run the whole shop and the header shows "AI: key not set". 58 automated tests; starts with <b>docker compose up</b> without any .env.</p>
   </div>
   <div class="foot"><span>BolKhata · बोलो, खाता लिखो</span><span>7</span></div>
 </section>
@@ -208,13 +214,14 @@
 <!-- 10 -->
 <section class="s">
   <p class="k">Third-party dependencies, cost and risk</p>
-  <h1 style="font-size:40px;margin-bottom:14px">Everything core is free today. Every dependency has a fallback.</h1>
-  <table>
+  <h1 style="font-size:38px;margin-bottom:10px">Everything core is free today. Every dependency has a fallback.</h1>
+  <table class="dense">
     <tr><th style="width:21%">Dependency</th><th style="width:17%">Used for</th><th style="width:17%">Cost now</th><th style="width:22%">Availability risk</th><th>Mitigation / plan</th></tr>
-    <tr><td><b>Web Speech API</b> (Chrome, Edge)</td><td>Speech to text, hi-IN and en-IN</td><td>Free to us; runs on the browser vendor's servers</td><td>Not in Firefox, needs internet, no SLA, vendor can change it</td><td>Type box fallback today. Move to Bhashini (Government of India) or Sarvam AI speech APIs; about 1 audio minute per shop per day keeps cost low</td></tr>
-    <tr><td><b>speechSynthesis</b></td><td>Spoken replies</td><td>Free, on device</td><td>Hindi voice quality varies by phone</td><td>On-screen reply always shown; cloud Hindi voice in paid tier</td></tr>
-    <tr><td><b>Claude Haiku</b> (Anthropic), optional</td><td>Rewriting unclear sentences</td><td>Paid per token, only on the few unclear sentences</td><td>Key, rate limits, network</td><td>Off by default; rules work alone. Model is swappable</td></tr>
-    <tr><td><b>WhatsApp wa.me links</b></td><td>Reminders</td><td>Free; shopkeeper taps send</td><td>Link format could change</td><td>WhatsApp Business API (paid per message) for automatic reminders in paid tier; SMS fallback</td></tr>
+    <tr><td><b>Web Speech API</b> (Chrome, Edge)</td><td>Speech to text, hi-IN and en-IN</td><td>Free to us; runs on the browser vendor's servers</td><td>Not in Firefox, needs internet, no SLA, vendor can change it</td><td>Type box today; move to Bhashini or Sarvam AI speech (~1 audio minute per shop per day)</td></tr>
+    <tr><td><b>speechSynthesis</b></td><td>Spoken replies</td><td>Free, on device</td><td>Some phones have no Hindi voice</td><td>Server voice fallback (edge-tts) built in; on-screen reply always shown</td></tr>
+    <tr><td><b>Groq</b> (gpt-oss-20b), optional</td><td>Reading meaning, reasons</td><td>Free tier; then fractions of a paisa per sentence</td><td>Key, rate limits, price change</td><td>Daily cap per shop; rules run everything without it. Claude Haiku or any model is a one-line swap</td></tr>
+    <tr><td><b>UPI / Razorpay</b>, optional</td><td>Pay links, auto-booking</td><td>UPI links free; Razorpay ~2% per payment link</td><td>Gateway fees or downtime</td><td>Plain UPI deep link works with no gateway; the shop marks it paid by voice</td></tr>
+    <tr><td><b>WhatsApp wa.me links</b></td><td>Reminders</td><td>Free; shopkeeper taps send</td><td>Link format could change</td><td>WhatsApp Business API in paid tier; SMS fallback</td></tr>
     <tr><td><b>FastAPI, SQLite, Docker</b></td><td>Server and storage</td><td>Free, open source; small VPS</td><td>Low</td><td>Postgres and per-shop accounts when scaling</td></tr>
   </table>
   <div class="foot"><span>BolKhata · बोलो, खाता लिखो</span><span>10</span></div>
@@ -257,7 +264,9 @@
         <li>End-to-end voice flow: speak, parse, write, speak back, remind</li>
         <li>Hindi, Hinglish and English understanding with spoken numbers</li>
         <li>Follow-up questions, fuzzy names, undo, phone numbers</li>
-        <li>Docker Compose, no keys required, 27 automated tests</li>
+        <li>Groq AI reading with reasons, guarded by rules; memory of "इनका / उनको"</li>
+        <li>WhatsApp reminders with UPI pay links; payments book themselves</li>
+        <li>Docker Compose, no keys required, 58 automated tests</li>
       </ul>
     </div>
     <div class="card">

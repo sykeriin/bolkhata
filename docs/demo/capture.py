@@ -121,7 +121,7 @@ async def main():
         events = {}
         async with async_playwright() as pw:
             b = await pw.chromium.launch(args=["--font-render-hinting=none"])
-            ctx = await b.new_context(viewport={"width": 1440, "height": 810}, device_scale_factor=4 / 3,
+            ctx = await b.new_context(viewport={"width": 1440, "height": 810}, device_scale_factor=2.5,
                                       locale="hi-IN")
             page = await ctx.new_page()
             cdp = await ctx.new_cdp_session(page)
@@ -138,6 +138,7 @@ async def main():
             await say(page, rec, ev, "मोहन को दो सौ रुपये उधार दिए", 3.0)
             await say(page, rec, ev, "गुप्ता जी का कितना बाकी है", 3.0)
             await rec.stop("credit")
+            await page.screenshot(path=str(OUT / "shots" / "credit_end.png"))
 
             # 2. a new person + "इनका"
             await rec.start(); ev = events["kabir"] = []
@@ -145,6 +146,7 @@ async def main():
             await say(page, rec, ev, "कबीर ने दो सौ जमा किए", 2.4)
             await say(page, rec, ev, "इनका नया खाता बनाइए", 3.2)
             await rec.stop("kabir")
+            await page.screenshot(path=str(OUT / "shots" / "kabir_end.png"))
 
             # 3. English
             await rec.start(); ev = events["english"] = []
@@ -155,12 +157,14 @@ async def main():
             await page.evaluate("window.bolkhata.setLang('hi')")
             await asyncio.sleep(0.6)
             await rec.stop("english")
+            await page.screenshot(path=str(OUT / "shots" / "english_end.png"))
 
             # 4. reminder with pay link
             await rec.start(); ev = events["remind"] = []
             await asyncio.sleep(0.4)
             r = await say(page, rec, ev, "मोहन को याद दिलाओ", 3.0)
             await rec.stop("remind")
+            await page.screenshot(path=str(OUT / "shots" / "remind_end.png"))
             wa = await page.evaluate("() => { const a=[...document.querySelectorAll('#convo a.wa-btn')].pop(); return a? a.href : null }")
             events["wa_url"] = wa
 
