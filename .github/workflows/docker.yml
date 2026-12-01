@@ -1,0 +1,53 @@
+name: docker compose up
+
+# Proves the submission rule: a fresh clone starts with `docker compose up`,
+# with no .env file and no keys, and the main screen and voice flow work.
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt pytest httpx
+      - run: python -m pytest -q
+
+  compose:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: No .env in the repo
+        run: test ! -f .env
+      - name: docker compose up
+        run: docker compose up -d --build
+      - name: Wait for the app
+        run: |
+          for i in $(seq 1 30); do
+            curl -sf http://127.0.0.1:8000/api/health && exit 0
+            sleep 2
+          done
+          docker compose logs
+          exit 1
+      - name: Main screen loads
+        run: curl -sf http://127.0.0.1:8000/ | grep -q "BolKhata"
+      - name: AI helper says "key not set"
+        run: curl -sf http://127.0.0.1:8000/api/config | grep -q "key not set"
+      - name: Hindi voice command writes the khata
+        run: |
+          curl -sf -X POST http://127.0.0.1:8000/api/command \
+            -H "Content-Type: application/json; charset=utf-8" -H "x-bolkhata: 1" \
+            --data-binary '{"text":"रमेश को दो सौ रुपये उधार दिए","lang":"hi"}' | tee out.json
+          python3 -c "import json;d=json.load(open('out.json'));assert d['understood']['intent']=='credit' and d['understood']['amount']==200, d['understood']"
+      - name: Writes without the header are refused
+        run: test "$(curl -s -o /dev/null -w '%{http_code}' -X POST http://127.0.0.1:8000/api/reset)" = "403"
+      - name: Logs
+        if: always()
+        run: docker compose logs
+      - run: docker compose down -v
+        if: always()
