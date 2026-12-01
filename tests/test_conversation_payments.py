@@ -89,6 +89,15 @@ def test_ai_cannot_invent_money(client, monkeypatch):
     assert r["understood"]["source"] == "rules" and r["understood"]["amount"] == 300
 
 
+def test_ai_reading_without_a_name_loses_to_clear_rules(client, monkeypatch):
+    # Seen live: "What is the total due?" came back from the model as a nameless "balance".
+    monkeypatch.setattr(brain, "provider", lambda: "groq")
+    monkeypatch.setattr(brain, "_ask_model", lambda t, s: json.dumps(
+        {"intent": "balance", "name": None, "amount": None, "reason": "x"}))
+    r = say(client, "What is the total due?", "en")
+    assert r["intent"] == "total" and r["understood"]["source"] == "rules"
+
+
 def test_ai_failure_falls_back_to_rules(client, monkeypatch):
     monkeypatch.setattr(brain, "provider", lambda: "groq")
     def boom(t, s):

@@ -149,7 +149,9 @@ All of them are optional. See [`.env.example`](.env.example). A value left as th
 
 BolKhata is built as one shop's own app running on its own device, so there are no user accounts yet.
 Docker Compose binds the app to `127.0.0.1` only, which means other machines on the network cannot read the ledger.
-Writes need a same-origin header, reset can be switched off, and AI helper calls have a daily cap.
+Writes need a same-origin header, reset can be switched off, and AI calls have a daily cap.
+Pay links use an unguessable per-customer token, and the Razorpay webhook is checked with an HMAC signature.
+The demo payment button is for judging only: set `DEMO_PAYMENTS=false` (and `ALLOW_RESET=false`) for a real shop.
 Before shared hosting, it needs a shop login (planned: phone OTP).
 
 ## Tests

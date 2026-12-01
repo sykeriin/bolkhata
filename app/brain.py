@@ -52,7 +52,8 @@ intent is one of:
   e.g. "Ramesh ko 200 udhaar", "Mohan took rice for 150", "I gave Sita 100", "Pappu ne 500 ka saman liya"
 - "payment": the customer paid money back, so they owe LESS.
   e.g. "Ramesh ne 200 diye", "Rom deposited 300", "Sita se 50 mile", "Gupta ji ne hisaab chukaya 400"
-- "balance": how much one customer owes. "total": how much everyone owes together.
+- "balance": how much ONE named customer owes. "total": how much everyone owes together
+  ("total due", "kul kitna baaki", "sabka milake", "how much is pending overall").
 - "today": today's summary. "remind": send a customer a payment reminder.
 - "undo": remove the last entry. "phone": save a customer's phone number.
 - "new_account": open a new customer account ("Kabir ka naya khata kholo").
@@ -65,7 +66,11 @@ Rules:
 - If the name sounds like a known customer (even in another script), copy the known spelling exactly.
 - Keep honorifics that were spoken, like "ji" or "bhaiya".
 - Pronouns like "inka", "uska", "him", "them" are not names: use name null.
-- reason: under 20 words, in {lang}, naming the word or phrase that decided the intent.
+- reason: one short sentence (at most 16 words) in {lang}, the way a sharp munim would explain the entry:
+  quote the words that decided it, then say what that means for the money. Examples:
+  "“उधार दिए” से साफ़ है कि मोहन ने सामान लिया, उनका बाकी बढ़ेगा"
+  "“paid” means money came in from Sunita, so her balance goes down"
+  Do not do arithmetic and do not state balances.
 
 Known customers: {names}"""
 
@@ -211,6 +216,10 @@ def understand(text: str, lang: str, names: list[str]) -> tuple[Parsed, dict]:
     solid = rules.intent not in ("unknown", "name_only", "amount_only") and rules.confidence >= 0.7
     if ai["intent"] == "unknown" and solid:
         return rules, info  # the rules found clear ledger words; trust them over a shrug
+    # A reading that needs a customer but names none can't be acted on; clear rules beat it.
+    if solid and ai["intent"] != rules.intent and not ai["name"] \
+            and ai["intent"] in ("credit", "payment", "balance", "remind", "phone"):
+        return rules, info
     p = to_parsed(ai)
     if p.intent == "phone" and not p.phone:
         p.phone = rules.phone

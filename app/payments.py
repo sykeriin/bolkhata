@@ -212,7 +212,8 @@ def simulate(req: Simulate):
     cust = ledger.customer_by_token(req.token)
     if not cust:
         raise HTTPException(404, "link not found")
-    amount = req.amount or cust["balance"]
+    # A demo payment can never be more than what is actually owed.
+    amount = min(req.amount or cust["balance"], cust["balance"])
     if amount <= 0:
         raise HTTPException(400, "nothing due")
     import secrets
