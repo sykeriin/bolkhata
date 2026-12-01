@@ -236,7 +236,7 @@ function showReply(res) {
   addTurn(`bot${bad ? " err" : ""}`, `<p>${esc(res.reply)}</p>${via}`, acts.children.length ? acts : null);
   render(res.state, res.customer_id);
   say(res.reply);
-  if (!bad && navigator.vibrate) navigator.vibrate(25);
+  if (!bad && navigator.vibrate && navigator.userActivation?.hasBeenActive) navigator.vibrate(25);
   window.dispatchEvent(new CustomEvent("bolkhata:reply", { detail: res }));
 }
 

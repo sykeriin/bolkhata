@@ -1,5 +1,7 @@
 # BolKhata · बोलो, खाता लिखो
 
+[![docker compose up](https://github.com/sykeriin/bolkhata/actions/workflows/docker.yml/badge.svg)](https://github.com/sykeriin/bolkhata/actions/workflows/docker.yml)
+
 **A voice-first udhaar (credit) ledger for India's kirana shops.** The shopkeeper taps one big button and says
 *"रमेश को दो सौ रुपये उधार दिए"*. BolKhata writes it in the khata, says the new balance out loud, and can
 send a polite WhatsApp reminder when the customer needs to pay.
@@ -19,7 +21,8 @@ Theme: **Livelihoods and small business**
 docker compose up
 ```
 
-Open **http://localhost:8000**. You do not need a `.env` file or any keys. The app starts with three sample
+Open **http://localhost:8000**. You do not need a `.env` file or any keys.
+On every push, [CI](.github/workflows/docker.yml) runs `docker compose up` on a clean machine with no `.env`, then checks that the main screen loads, "key not set" shows, and a Hindi command writes the khata. The app starts with three sample
 customers, and the optional AI helper shows **"key not set"**.
 
 Use Chrome or Edge for voice input. Recognition runs in the browser through the Web Speech API. Microphones work

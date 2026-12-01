@@ -8,7 +8,7 @@
 | Project name | **BolKhata** |
 | Theme | **Livelihoods and small business** |
 | State / team members / college | *Fill in yourself* |
-| GitHub repo | *Paste after pushing (see below)* |
+| GitHub repo | https://github.com/sykeriin/bolkhata |
 | YouTube video | *Paste after uploading `docs/BolKhata-demo.mp4`* |
 | Pitch deck PDF | `docs/BolKhata-pitch-deck.pdf` (14 pages, ~0.5 MB) |
 | Live link (optional) | Leave blank, or deploy later |
@@ -57,7 +57,7 @@ rewrites only the sentences the rules can't understand.
 | How many people the problem affects, and how urgent it is | Deck slides 2–3 and 8 (crore-scale kirana shops, udhaar is daily cash flow) |
 | Plan to reach them | Deck slide 12 (distributor salesmen pilot, WhatsApp viral loop, partners) |
 | Truly voice-first | One mic button and spoken replies, typing is only a fallback (deck slide 6, video 0:12–1:55) |
-| Working build and code | `docker compose up`, 27 tests (`python -m pytest -q`), README |
+| Working build and code | `docker compose up` checked on every push by GitHub Actions (green badge in README), 27 tests (`python -m pytest -q`), README |
 | Deck, code, video and app tell the same story | The same phrases and replies appear in the deck slide 4, the video and the README table, taken from the real app |
 | Third-party dependencies, cost and risk | Deck slide 10 and the README section |
 | No real keys committed | `.env` is git-ignored, and `.env.example` has placeholders only |
