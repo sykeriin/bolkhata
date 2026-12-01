@@ -8,6 +8,8 @@ send a polite WhatsApp reminder when the customer needs to pay.
 
 Theme: **Livelihoods and small business**
 
+**Try it live:** https://bolkhata-iota.vercel.app/ (open in Chrome or Edge and allow the mic. The demo ledger resets now and then.)
+
 ![BolKhata desktop](docs/screenshot.png)
 
 | | |

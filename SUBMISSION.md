@@ -11,7 +11,7 @@
 | GitHub repo | https://github.com/sykeriin/bolkhata |
 | YouTube video | *Paste after uploading `docs/BolKhata-demo.mp4`* |
 | Pitch deck PDF | `docs/BolKhata-pitch-deck.pdf` (14 pages, ~0.5 MB) |
-| Live link (optional) | Leave blank, or deploy later |
+| Live link (optional) | https://bolkhata-iota.vercel.app/ |
 
 **One-line pitch:** BolKhata is a voice-first udhaar ledger for kirana shops. The shopkeeper says
 "रमेश को दो सौ रुपये उधार दिए", and BolKhata writes it in the khata, says the balance back, and sends polite WhatsApp reminders.

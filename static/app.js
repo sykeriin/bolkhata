@@ -7,8 +7,10 @@ const I18N = {
     intro: "नमस्ते! माइक दबाइए और बोलिए, जैसे “रमेश को 200 रुपये उधार दिए”।",
     micHint: "दबाइए और बोलिए", listening: "सुन रहा हूँ… बोलिए", thinking: "लिख रहा हूँ…",
     typePh: "या यहाँ लिखिए…", send: "भेजें", customers: "ग्राहक", recent: "हाल की एंट्री",
-    noMic: "इस ब्राउज़र में आवाज़ नहीं चलती। Chrome या Edge खोलिए, या ऊपर लिखिए।",
-    micDenied: "माइक की अनुमति नहीं मिली। ब्राउज़र में माइक चालू कीजिए, या लिखिए।",
+    noMic: "इस ब्राउज़र में आवाज़ नहीं चलती। Chrome या Edge खोलिए, या नीचे लिखिए।",
+    micDenied: "माइक की अनुमति नहीं मिली। पता-पट्टी में 🔒 दबाकर माइक चालू कीजिए, या नीचे लिखिए।",
+    micNetwork: "आवाज़ पहचानने वाली सेवा तक नहीं पहुँच पाए। Chrome या Edge में खोलिए (Brave/Opera में यह बंद रहती है), या नीचे लिखिए।",
+    micNone: "कोई माइक नहीं मिला। माइक जोड़िए, या नीचे लिखिए।",
     sendReminder: "WhatsApp पर याद दिलाएं", undo: "↩ हटाएं", you: "आपने कहा",
     due: "बाकी", settled: "बराबर", advance: "एडवांस", credit: "उधार", payment: "जमा",
     noPhone: "नंबर नहीं है", aiOn: "AI सहायक: चालू", aiOff: "AI सहायक: key not set",
@@ -23,8 +25,10 @@ const I18N = {
     intro: "Hi! Tap the mic and speak, for example “Ramesh took 200 rupees on credit”.",
     micHint: "Tap and speak", listening: "Listening… speak now", thinking: "Writing it down…",
     typePh: "Or type here…", send: "Send", customers: "Customers", recent: "Recent entries",
-    noMic: "Voice isn't supported in this browser. Open Chrome or Edge, or type above.",
-    micDenied: "Microphone permission was denied. Allow the mic, or type instead.",
+    noMic: "Voice isn't supported in this browser. Open Chrome or Edge, or type below.",
+    micDenied: "Microphone permission was denied. Click the 🔒 in the address bar to allow the mic, or type below.",
+    micNetwork: "Couldn't reach the speech service. Open this page in Chrome or Edge (Brave and Opera block it), or type below.",
+    micNone: "No microphone found. Connect one, or type below.",
     sendReminder: "Send WhatsApp reminder", undo: "↩ Undo", you: "You said",
     due: "due", settled: "settled", advance: "advance", credit: "credit", payment: "paid",
     noPhone: "no number", aiOn: "AI helper: on", aiOff: "AI helper: key not set",
@@ -252,8 +256,9 @@ async function loadConfig() {
 }
 
 // ---------------------------------------------------------------- speech in
-const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-let rec = null, listening = false, finalText = "";
+// Brave exposes the API but its speech service always fails, so treat it like a browser without voice.
+const SR = navigator.brave ? null : (window.SpeechRecognition || window.webkitSpeechRecognition);
+let rec = null, listening = false, finalText = "", micError = false;
 
 function setMic(s) {
   const m = $("#mic");
@@ -277,8 +282,12 @@ if (SR) {
     $("#interim").textContent = finalText + interim;
   };
   rec.onerror = (e) => {
-    if (e.error === "not-allowed" || e.error === "service-not-allowed") addTurn("bot err", `<p>${t("micDenied")}</p>`);
-    else if (e.error === "no-speech") addTurn("bot err", `<p>${t("heardNothing")}</p>`);
+    if (e.error === "aborted") return;
+    micError = true;
+    const key = { "not-allowed": "micDenied", "service-not-allowed": "micDenied", "network": "micNetwork",
+      "audio-capture": "micNone", "no-speech": "heardNothing" }[e.error] || "micNetwork";
+    addTurn("bot err", `<p>${t(key)}</p>`);
+    say(t(key));
   };
   rec.onend = () => {
     listening = false;
@@ -286,6 +295,8 @@ if (SR) {
     const text = finalText.trim() || $("#interim").textContent.trim();
     finalText = "";
     if (text) send(text);
+    else if (!micError) addTurn("bot err", `<p>${t("heardNothing")}</p>`);
+    micError = false;
   };
 } else {
   $("#noMic").hidden = false;
@@ -297,7 +308,8 @@ function toggleMic() {
   stopSpeaking();
   finalText = "";
   $("#interim").textContent = "";
-  try { rec.start(); listening = true; setMic("listening"); } catch { /* already started */ }
+  micError = false;
+  try { rec.start(); listening = true; setMic("listening"); } catch { try { rec.abort(); } catch {} listening = false; setMic("idle"); }
 }
 
 $("#mic").addEventListener("click", toggleMic);
