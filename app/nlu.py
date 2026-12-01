@@ -141,9 +141,11 @@ def _number_runs(mtoks: list[str]) -> list[tuple[int, int, float]]:
                 i + 1 < len(mtoks) and mtoks[i + 1] in _AMBIG_OK)):
                 current += _UNITS[t] + (0.5 if half else 0)
                 half, seen = False, True
-            elif t in _MULT and seen:
+            elif t in _MULT and (seen or t != "so" or (
+                    i + 1 < len(mtoks) and mtoks[i + 1] in CURRENCY)):  # bare "sau rupaye" = 100
                 m = _MULT[t]
                 current = (current or 1) * m
+                seen = True
                 if m >= 1000:
                     total += current
                     current = 0
@@ -171,11 +173,14 @@ CURRENCY = {"rupae", "rupaya", "rupayo", "rupyon", "rupayon", "rupaye", "rupe", 
 
 CREDIT_WORDS = {"udhar", "udhari", "udhaar", "liya", "liye", "li", "le", "leke", "gaya", "gaye",
                 "saman", "saaman", "credit", "took", "take", "taken", "owes", "khate",
-                "khata", "likh", "likho", "likhdo", "chadha", "chadhao", "jod", "jodo", "add"}
+                "khata", "likh", "likho", "likhdo", "chadha", "chadhao", "jod", "jodo", "add",
+                "bought", "buy", "buys", "purchased", "purchase", "borrowed", "borrow", "borrows",
+                "lent", "lend", "worth"}
 PAYMENT_WORDS = {"vapas", "vapis", "jama", "chukaya", "chukaye", "chukae", "chuka", "mile",
                  "mila", "milai", "paid", "pay", "payment", "received", "receive", "got",
                  "lautaya", "lautaye", "lautae", "lautai", "lotaya", "lotaye", "bhara", "bhare", "return",
-                 "returned", "deposit", "cleared", "clear"}
+                 "returned", "returns", "deposit", "deposited", "deposits", "cleared", "clear", "pays", "paying",
+                 "repaid", "repay", "repays", "settled", "settle", "settles", "submitted", "handed", "back"}
 GIVE_WORDS = {"diya", "diye", "die", "de", "dia", "dena", "gave", "give", "given"}
 QUERY_WORDS = {"kitna", "kitne", "kitni", "kitana", "kitane", "kitani", "baki", "bakaya", "balance", "hisab", "hisaab",
                "owe", "due", "pending", "outstanding", "how", "much", "batao", "bata", "kya",
@@ -197,7 +202,8 @@ FILLER = {"hai", "he", "hain", "ho", "tha", "the", "thi", "kar", "karo", "kiya",
           "huye", "gaya", "gaye", "lo", "lena", "le", "de", "di", "does", "did",
           "should", "ok", "okay", "acha", "theek", "thik", "bas", "wala", "vala",
           "vale", "vali", "kab", "jo", "par", "pe", "sath", "with", "by", "rakh",
-          "rakho", "save", "kardo", "kardiye", "dijie", "dalo", "dal", "men", "lie"}
+          "rakho", "save", "kardo", "kardiye", "dijie", "dalo", "dal", "men", "lie",
+          "her", "his", "their", "dues", "over", "us", "was", "were", "are", "am", "will", "just"}
 
 def _nset(words):
     return {match_form(w) for w in words}
@@ -313,11 +319,17 @@ def parse(text: str) -> Parsed:
     subj_ne = " ne " in joined
     obj_ko = " ko " in joined
     from_se = " se " in joined or " from " in joined
+    # English "Rom gave 300": the customer is the subject, so it is money in.
+    # "I gave Rom 300" / "give Rom 300" put the name after the verb and stay udhaar.
+    customer_gave = False
+    if name and "gave" in mtoks:
+        first = name.split()[0]
+        customer_gave = first in otoks and otoks.index(first) < mtoks.index("gave")
 
     if amount is not None:
         if has_pay:
             return Parsed("payment", name=name, amount=amount, debug=dbg)
-        if has_give and (subj_ne or from_se) and not has_credit:
+        if has_give and (subj_ne or from_se or customer_gave) and not has_credit:
             return Parsed("payment", name=name, amount=amount, debug=dbg)  # "Ramesh ne 200 diye"
         if has_credit or has_give or obj_ko:
             return Parsed("credit", name=name, amount=amount, debug=dbg)

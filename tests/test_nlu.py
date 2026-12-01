@@ -28,6 +28,17 @@ CASES = [
     ("Sharma ji ne do hazaar paanch sau chukaye", "payment", "Sharma ji", 2500),
     ("Pappu ko ₹1,250 udhaar", "credit", "Pappu", 1250),
     ("सुनीता को याद दिलाओ", "remind", "सुनीता", None),
+    # English payments must not become new udhaar, and the verb must not leak into the name
+    ("rom deposited three hundred", "payment", "rom", 300),
+    ("Ramesh repaid 200", "payment", "Ramesh", 200),
+    ("Sita settled 500", "payment", "Sita", 500),
+    ("Rom gave 300", "payment", "Rom", 300),
+    ("I gave Mohan 200", "credit", "Mohan", 200),
+    ("Mohan bought 200 worth of rice", "credit", "Mohan", 200),
+    ("Mohan borrowed 200", "credit", "Mohan", 200),
+    # a bare hundred or thousand is still an amount
+    ("मोहन ने सौ रुपये जमा किए", "payment", "मोहन", 100),
+    ("Ramesh ko hazar rupaye udhaar", "credit", "Ramesh", 1000),
 ]
 
 
