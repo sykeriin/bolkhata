@@ -1,11 +1,12 @@
 // BolKhata front end: tap the mic, speak, the khata updates and talks back.
+// Payments that arrive by themselves (UPI pay page, Razorpay webhook) are announced aloud.
 const $ = (s) => document.querySelector(s);
 
 const I18N = {
   hi: {
     tagline: "बोलो, खाता लिखो", totalDue: "कुल बाकी", todayCredit: "आज उधार", todayPaid: "आज जमा",
-    intro: "नमस्ते! माइक दबाइए और बोलिए, जैसे “रमेश को 200 रुपये उधार दिए”।",
-    micHint: "दबाइए और बोलिए", listening: "सुन रहा हूँ… बोलिए", thinking: "लिख रहा हूँ…",
+    intro: "नमस्ते! माइक दबाइए और बोलिए, जैसे “मोहन को 200 रुपये उधार दिए”।",
+    micHint: "दबाइए और बोलिए · Space", listening: "सुन रहा हूँ… बोलिए", thinking: "समझ रहा हूँ…",
     typePh: "या यहाँ लिखिए…", send: "भेजें", customers: "ग्राहक", recent: "हाल की एंट्री",
     noMic: "इस ब्राउज़र में आवाज़ नहीं चलती। Chrome या Edge खोलिए, या नीचे लिखिए।",
     micDenied: "माइक की अनुमति नहीं मिली। पता-पट्टी में 🔒 दबाकर माइक चालू कीजिए, या नीचे लिखिए।",
@@ -13,17 +14,21 @@ const I18N = {
     micNone: "कोई माइक नहीं मिला। माइक जोड़िए, या नीचे लिखिए।",
     sendReminder: "WhatsApp पर याद दिलाएं", undo: "↩ हटाएं", you: "आपने कहा",
     due: "बाकी", settled: "बराबर", advance: "एडवांस", credit: "उधार", payment: "जमा",
-    noPhone: "नंबर नहीं है", aiOn: "AI सहायक: चालू", aiOff: "AI सहायक: key not set",
-    understoodVia: "AI ने समझा", heardNothing: "कुछ सुनाई नहीं दिया, फिर से बोलिए।",
+    noPhone: "नंबर नहीं है", aiOn: (p) => `AI: ${p}`, aiOff: "AI: key not set",
+    live: "लाइव", payPage: "पेमेंट पेज", simulate: "डेमो: UPI भुगतान", paying: "भुगतान भेजा जा रहा है…",
+    payOn: "UPI: चालू", payDemo: "पेमेंट: डेमो", payOff: "पेमेंट: बंद",
+    byAi: "AI", byRules: "नियम", via: { upi: "UPI", razorpay: "Razorpay" },
+    heardNothing: "कुछ सुनाई नहीं दिया, फिर से बोलिए।",
     netErr: "सर्वर से जुड़ नहीं पाया। फिर कोशिश कीजिए।", customersN: (n) => `${n} खाते`,
-    examples: ["रमेश को 200 रुपये उधार दिए", "मोहन ने 300 जमा किए", "सुनीता का कितना बाकी है?",
-      "कुल कितना बाकी है?", "गुप्ता जी को याद दिलाओ", "गलती हटाओ"],
+    waMsg: (n, a, u) => `नमस्ते ${n} जी, दुकान के खाते में आपके ${a} बाकी हैं।${u ? ` यहाँ से UPI से चुका सकते हैं: ${u}` : " सुविधा से चुका दीजिए।"} धन्यवाद! (BolKhata)`,
+    examples: ["मोहन को 200 रुपये उधार दिए", "सुनीता ने 300 जमा किए", "गुप्ता जी का कितना बाकी है?",
+      "कुल कितना बाकी है?", "मोहन को याद दिलाओ", "कबीर ने दो सौ जमा किए", "गलती हटाओ"],
     ago: { now: "अभी", m: "मिनट पहले", h: "घंटे पहले", d: "दिन पहले", d1: "कल" },
   },
   en: {
     tagline: "Speak it. We write the khata.", totalDue: "Total due", todayCredit: "Credit today", todayPaid: "Paid today",
-    intro: "Hi! Tap the mic and speak, for example “Ramesh took 200 rupees on credit”.",
-    micHint: "Tap and speak", listening: "Listening… speak now", thinking: "Writing it down…",
+    intro: "Hi! Tap the mic and speak, for example “Mohan took 200 rupees on credit”.",
+    micHint: "Tap and speak · Space", listening: "Listening… speak now", thinking: "Understanding…",
     typePh: "Or type here…", send: "Send", customers: "Customers", recent: "Recent entries",
     noMic: "Voice isn't supported in this browser. Open Chrome or Edge, or type below.",
     micDenied: "Microphone permission was denied. Click the 🔒 in the address bar to allow the mic, or type below.",
@@ -31,11 +36,15 @@ const I18N = {
     micNone: "No microphone found. Connect one, or type below.",
     sendReminder: "Send WhatsApp reminder", undo: "↩ Undo", you: "You said",
     due: "due", settled: "settled", advance: "advance", credit: "credit", payment: "paid",
-    noPhone: "no number", aiOn: "AI helper: on", aiOff: "AI helper: key not set",
-    understoodVia: "AI understood", heardNothing: "I didn't hear anything. Please try again.",
+    noPhone: "no number", aiOn: (p) => `AI: ${p}`, aiOff: "AI: key not set",
+    live: "Live", payPage: "Pay page", simulate: "Demo: pay by UPI", paying: "Sending payment…",
+    payOn: "UPI: on", payDemo: "Payments: demo", payOff: "Payments: off",
+    byAi: "AI", byRules: "Rules", via: { upi: "UPI", razorpay: "Razorpay" },
+    heardNothing: "I didn't hear anything. Please try again.",
     netErr: "Couldn't reach the server. Please try again.", customersN: (n) => `${n} accounts`,
-    examples: ["Ramesh took 200 rupees on credit", "Mohan paid 300", "How much does Sunita owe?",
-      "Total pending?", "Remind Gupta ji", "Undo that"],
+    waMsg: (n, a, u) => `Hello ${n}, ${a} is due on your shop account.${u ? ` You can pay by UPI here: ${u}` : " Please clear it when convenient."} Thank you! (BolKhata)`,
+    examples: ["Mohan took 200 rupees on credit", "Sunita paid 300", "How much does Gupta ji owe?",
+      "Total pending?", "Remind Mohan", "Kabir paid 200", "Undo that"],
     ago: { now: "just now", m: "min ago", h: "hr ago", d: "days ago", d1: "yesterday" },
   },
 };
@@ -48,6 +57,7 @@ const store = {
 let lang = store.get("bk-lang", "hi");
 let speakReplies = true;
 let lastState = null;
+let config = null;
 const t = (k) => I18N[lang][k];
 
 // ---------------------------------------------------------------- formatting
@@ -65,10 +75,20 @@ function ago(ts) {
 }
 function initials(name) {
   const p = name.trim().split(/\s+/);
-  return (p[0]?.[0] || "?").toUpperCase();
+  return (Array.from(p[0] || "?")[0] || "?").toUpperCase();
+}
+// stable soft colour per name
+function hue(name) {
+  let h = 0;
+  for (const ch of name) h = (h * 31 + ch.codePointAt(0)) % 360;
+  return h;
 }
 function esc(s) {
   return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+function srcBadge(source) {
+  const v = t("via")[source];
+  return v ? `<span class="src">${v}</span>` : "";
 }
 
 // ---------------------------------------------------------------- render
@@ -90,15 +110,31 @@ function applyLang() {
   });
   if (rec) rec.lang = lang === "hi" ? "hi-IN" : "en-IN";
   if (lastState) render(lastState);
-  refreshAiChip();
+  refreshChips();
+}
+
+let shownTotal = null;
+function countTo(el, to) {
+  const from = shownTotal ?? to;
+  shownTotal = to;
+  if (from === to || matchMedia("(prefers-reduced-motion: reduce)").matches) { el.textContent = rs(to); return; }
+  el.classList.remove("bump"); void el.offsetWidth; el.classList.add("bump");
+  const t0 = performance.now(), dur = 600;
+  const step = (now) => {
+    const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+    el.textContent = rs(Math.round(from + (to - from) * e));
+    if (k < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
 }
 
 function render(st, flashId) {
   lastState = st;
-  $("#totalDue").textContent = rs(st.total_due);
+  countTo($("#totalDue"), st.total_due);
   $("#todayCredit").textContent = rs(st.today.credit);
   $("#todayPaid").textContent = rs(st.today.payment);
   $("#custCount").textContent = t("customersN")(st.customers.length);
+  const maxDue = Math.max(1, ...st.customers.map((c) => c.balance));
   const ul = $("#customers");
   ul.innerHTML = "";
   for (const c of st.customers) {
@@ -106,8 +142,10 @@ function render(st, flashId) {
     li.dataset.id = c.id;
     const cls = c.balance > 0 ? "due" : c.balance < 0 ? "adv" : "zero";
     const lbl = c.balance > 0 ? t("due") : c.balance < 0 ? t("advance") : t("settled");
-    li.innerHTML = `<span class="av" aria-hidden="true">${esc(initials(c.name))}</span>
-      <span><span class="cname">${esc(c.name)}</span><span class="csub"> · ${ago(c.last_at)}</span></span>
+    const pct = c.balance > 0 ? Math.max(4, Math.round((c.balance / maxDue) * 100)) : 0;
+    li.innerHTML = `<span class="av" style="--h:${hue(c.name)}" aria-hidden="true">${esc(initials(c.name))}</span>
+      <span><span class="cname">${esc(c.name)}</span><span class="csub">${ago(c.last_at)}</span>
+        ${pct ? `<span class="bar"><i style="width:${pct}%"></i></span>` : ""}</span>
       <span class="amt ${cls}">${rs(c.balance)}<small>${lbl}</small></span>`;
     li.tabIndex = 0;
     li.addEventListener("click", () => openSheet(c.id));
@@ -117,13 +155,19 @@ function render(st, flashId) {
   }
   const rl = $("#recent");
   rl.innerHTML = "";
-  for (const e of st.recent.slice(0, 6)) {
-    const li = document.createElement("li");
-    li.innerHTML = `<span><span class="k ${e.kind}">${t(e.kind)}</span>${esc(e.name)}
-      ${e.said ? `<span class="said">“${esc(e.said)}”</span>` : ""}</span>
-      <span><b>${rs(e.amount)}</b> <span class="muted" style="font-size:13px">${ago(e.created_at)}</span></span>`;
-    rl.appendChild(li);
-  }
+  for (const e of st.recent.slice(0, 6)) rl.appendChild(entryRow(e, true));
+}
+
+function entryRow(e, withName) {
+  const li = document.createElement("li");
+  const ext = e.source && e.source !== "voice";
+  const icon = e.kind === "credit" ? "↑" : ext ? "₹" : "↓";
+  const said = ext ? "" : (e.said ? `<span class="said">“${esc(e.said)}”</span>` : "");
+  const title = withName ? `<span class="rname">${esc(e.name)}</span>` : `<span class="rname">${t(e.kind)}</span>`;
+  li.innerHTML = `<span class="k ${ext ? e.source : e.kind}" aria-hidden="true">${icon}</span>
+    <span>${title}${ext ? srcBadge(e.source) : ""}${said}</span>
+    <span class="ramt ${e.kind}">${e.kind === "payment" ? "+" : ""}${rs(e.amount)}<small>${ago(e.created_at)}</small></span>`;
+  return li;
 }
 
 function addTurn(kind, html, extra) {
@@ -134,12 +178,22 @@ function addTurn(kind, html, extra) {
   li.innerHTML = html;
   if (extra) li.appendChild(extra);
   ol.appendChild(li);
-  while (ol.children.length > 8) ol.firstElementChild.remove();
+  while (ol.children.length > 10) ol.firstElementChild.remove();
   // keep the question and its answer in view together
   const anchor = kind.startsWith("bot") && li.previousElementSibling ? li.previousElementSibling : li;
   const showAll = li.offsetTop + li.offsetHeight + 6 - ol.clientHeight;
   ol.scrollTo({ top: Math.max(0, anchor.offsetTop - 4, showAll), behavior: "smooth" });
   return li;
+}
+
+let toastTimer = null;
+function toast(html) {
+  const el = $("#toast");
+  el.innerHTML = html;
+  el.hidden = false;
+  el.style.animation = "none"; void el.offsetWidth; el.style.animation = "";
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { el.hidden = true; }, 4200);
 }
 
 // ---------------------------------------------------------------- speech out
@@ -211,6 +265,7 @@ async function send(text) {
     });
     if (!r.ok) throw new Error(r.status);
     const res = await r.json();
+    if (res.state?.recent?.length) feedAfter = Math.max(feedAfter, ...res.state.recent.map((e) => e.id));
     showReply(res);
   } catch {
     addTurn("bot err", `<p>${t("netErr")}</p>`);
@@ -218,6 +273,15 @@ async function send(text) {
     setMic("idle");
     $("#interim").textContent = "";
   }
+}
+
+// One line under each reply: how the sentence was read, and by what (AI model or the built-in rules).
+function whyLine(u) {
+  if (!u?.why) return "";
+  const ai = u.source === "ai";
+  const tag = ai ? `${t("byAi")}${u.provider ? " · " + esc(u.provider) : ""}` : t("byRules");
+  const extra = u.rules_said ? ` ${esc(u.rules_said)}` : "";
+  return `<p class="why"><b class="${ai ? "ai" : ""}">${tag}</b><span>${esc(u.why)}${extra}</span></p>`;
 }
 
 function showReply(res) {
@@ -228,6 +292,12 @@ function showReply(res) {
     a.href = res.action.url; a.target = "_blank"; a.rel = "noopener"; a.className = "wa-btn";
     a.textContent = "WhatsApp ➜";
     acts.appendChild(a);
+    if (res.action.pay_url) {
+      const p = document.createElement("a");
+      p.href = res.action.pay_url; p.target = "_blank"; p.rel = "noopener";
+      p.textContent = t("payPage");
+      acts.appendChild(p);
+    }
   }
   if (res.intent === "credit" || res.intent === "payment") {
     const b = document.createElement("button");
@@ -236,8 +306,7 @@ function showReply(res) {
     acts.appendChild(b);
   }
   const bad = ["unknown", "not_found"].includes(res.intent);
-  const via = res.understood?.via_ai ? `<p class="ai">${t("understoodVia")}: “${esc(res.understood.via_ai)}”</p>` : "";
-  addTurn(`bot${bad ? " err" : ""}`, `<p>${esc(res.reply)}</p>${via}`, acts.children.length ? acts : null);
+  addTurn(`bot${bad ? " err" : ""}`, `<p>${esc(res.reply)}</p>${whyLine(res.understood)}`, acts.children.length ? acts : null);
   render(res.state, res.customer_id);
   say(res.reply);
   if (!bad && navigator.vibrate && navigator.userActivation?.hasBeenActive) navigator.vibrate(25);
@@ -248,12 +317,43 @@ async function loadState() {
   const r = await fetch("/api/state");
   render(await r.json());
 }
-let aiOn = false;
-function refreshAiChip() { $("#aiChip").textContent = aiOn ? t("aiOn") : t("aiOff"); }
-async function loadConfig() {
-  try { aiOn = (await (await fetch("/api/config")).json()).llm; } catch { aiOn = false; }
-  refreshAiChip();
+function refreshChips() {
+  const ai = $("#aiChip"), pay = $("#payChip");
+  if (!config) { ai.textContent = t("aiOff"); pay.textContent = t("payOff"); return; }
+  ai.textContent = config.ai_provider ? t("aiOn")(config.ai_provider) : t("aiOff");
+  ai.classList.toggle("on", !!config.ai_provider);
+  const p = config.payments || {};
+  pay.textContent = p.upi || p.razorpay ? t("payOn") : p.demo ? t("payDemo") : t("payOff");
+  pay.classList.toggle("on", !!(p.upi || p.razorpay || p.demo));
 }
+async function loadConfig() {
+  try { config = await (await fetch("/api/config")).json(); } catch { config = null; }
+  refreshChips();
+}
+
+// ---------------------------------------------------------------- payments that arrive by themselves
+let feedAfter = -1;
+async function pollFeed() {
+  try {
+    const r = await fetch(`/api/payments/feed?after=${feedAfter}&lang=${lang}`);
+    if (!r.ok) return;
+    const d = await r.json();
+    const first = feedAfter < 0;
+    feedAfter = Math.max(feedAfter, d.last_id);
+    if (first || !d.items.length) return;
+    let flash = null;
+    for (const it of d.items) {
+      addTurn("bot pay", `<p>${esc(it.reply)}</p><p class="why"><b class="ai">${t("via")[it.source] || it.source}</b><span>${rs(it.amount)}</span></p>`);
+      toast(`<span class="ti">₹</span><span><b>${esc(it.name)}</b> · ${rs(it.amount)} ${srcBadge(it.source)}</span>`);
+      flash = it.customer_id;
+      say(it.reply);
+    }
+    const st = await (await fetch("/api/state")).json();
+    render(st, flash);
+    if ($("#sheet").open && sheetId) openSheet(sheetId);
+  } catch { /* offline: try again next tick */ }
+}
+setInterval(pollFeed, 3500);
 
 // ---------------------------------------------------------------- speech in
 // Brave exposes the API but its speech service always fails, so treat it like a browser without voice.
@@ -327,29 +427,47 @@ document.querySelectorAll(".lang button").forEach((b) => b.addEventListener("cli
 }));
 
 // ---------------------------------------------------------------- customer sheet
+let sheetId = null, sheetToken = null;
 async function openSheet(id) {
   const d = await (await fetch(`/api/customers/${id}`)).json();
+  sheetId = id; sheetToken = d.pay_token;
+  const av = $("#sheetAv");
+  av.textContent = initials(d.name);
+  av.style.setProperty("--h", hue(d.name));
   $("#sheetName").textContent = d.name;
   $("#sheetPhone").textContent = d.phone ? `+91 ${d.phone}` : t("noPhone");
   const lbl = d.balance > 0 ? t("due") : d.balance < 0 ? t("advance") : t("settled");
-  $("#sheetBal").textContent = `${rs(d.balance)} ${lbl}`;
-  $("#sheetBal").style.color = d.balance > 0 ? "var(--due)" : "var(--paid)";
+  $("#sheetBal").innerHTML = `${rs(d.balance)}<small>${lbl}</small>`;
+  $("#sheetBal").style.color = d.balance > 0 ? "var(--ink)" : "var(--paid)";
+  const owes = d.balance > 0;
   const wa = $("#sheetWa");
-  wa.hidden = !(d.balance > 0);
-  const msg = lang === "hi"
-    ? `नमस्ते ${d.name} जी, दुकान के खाते में आपके ${rs(d.balance)} बाकी हैं। सुविधा से चुका दीजिए। धन्यवाद! (BolKhata से भेजा गया)`
-    : `Hello ${d.name}, a balance of ${rs(d.balance)} is due on your shop account. Please clear it when convenient. Thank you! (sent via BolKhata)`;
-  wa.href = `https://wa.me/${d.phone ? "91" + d.phone : ""}?text=${encodeURIComponent(msg)}`;
+  wa.hidden = !owes;
+  wa.href = `https://wa.me/${d.phone ? "91" + d.phone : ""}?text=${encodeURIComponent(t("waMsg")(d.name, rs(d.balance), d.pay_url))}`;
+  const pay = $("#sheetPay");
+  pay.hidden = !(owes && d.pay_url);
+  if (d.pay_url) pay.href = d.pay_url;
+  const sim = $("#sheetSim");
+  sim.hidden = !(owes && config?.payments?.demo);
+  sim.disabled = false;
+  sim.textContent = t("simulate");
   const ul = $("#sheetEntries");
   ul.innerHTML = "";
-  for (const e of d.entries) {
-    const li = document.createElement("li");
-    li.innerHTML = `<span><span class="k ${e.kind}">${t(e.kind)}</span>${e.said ? `<span class="said">“${esc(e.said)}”</span>` : ""}</span>
-      <span><b>${rs(e.amount)}</b> <span class="muted" style="font-size:13px">${ago(e.created_at)}</span></span>`;
-    ul.appendChild(li);
-  }
-  $("#sheet").showModal();
+  for (const e of d.entries) ul.appendChild(entryRow(e, false));
+  if (!$("#sheet").open) $("#sheet").showModal();
 }
+$("#sheetSim").addEventListener("click", async () => {
+  if (!sheetToken) return;
+  const b = $("#sheetSim");
+  b.disabled = true; b.textContent = t("paying");
+  try {
+    await fetch("/api/payments/simulate", {
+      method: "POST", headers: { "content-type": "application/json", "x-bolkhata": "1" },
+      body: JSON.stringify({ token: sheetToken }),
+    });
+  } catch { /* the feed poll reports it either way */ }
+  $("#sheet").close();
+  pollFeed();
+});
 $("#sheetClose").addEventListener("click", () => $("#sheet").close());
 $("#sheet").addEventListener("click", (e) => { if (e.target.id === "sheet") $("#sheet").close(); });
 
@@ -371,8 +489,10 @@ window.bolkhata = {
     await send(text);
   },
   setLang(l) { lang = l; applyLang(); },
+  pollFeed,
+  openSheet,
 };
 
 applyLang();
 loadState();
-loadConfig();
+loadConfig().then(pollFeed);

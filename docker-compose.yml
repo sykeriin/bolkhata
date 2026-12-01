@@ -5,13 +5,21 @@ services:
       # Only this computer can reach it. Use "8000:8000" to open it to your network.
       - "127.0.0.1:8000:8000"
     environment:
-      # Optional. Without a key the app runs fully on its built-in rules
-      # and shows "AI helper: key not set".
+      # All optional. With no keys the app runs on its built-in rules and shows "AI: key not set".
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+      GROQ_MODEL: ${GROQ_MODEL:-openai/gpt-oss-20b}
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
       LLM_MODEL: ${LLM_MODEL:-claude-haiku-5-5}
+      LLM_DAILY_LIMIT: ${LLM_DAILY_LIMIT:-300}
+      SHOP_NAME: ${SHOP_NAME:-BolKhata Kirana}
+      SHOP_UPI_ID: ${SHOP_UPI_ID:-}
+      RAZORPAY_KEY_ID: ${RAZORPAY_KEY_ID:-}
+      RAZORPAY_KEY_SECRET: ${RAZORPAY_KEY_SECRET:-}
+      RAZORPAY_WEBHOOK_SECRET: ${RAZORPAY_WEBHOOK_SECRET:-}
+      DEMO_PAYMENTS: ${DEMO_PAYMENTS:-true}
+      PUBLIC_URL: ${PUBLIC_URL:-}
       SEED_DEMO: ${SEED_DEMO:-true}
       ALLOW_RESET: ${ALLOW_RESET:-true}
-      LLM_DAILY_LIMIT: ${LLM_DAILY_LIMIT:-300}
       SERVER_TTS: ${SERVER_TTS:-true}
       DB_PATH: /data/bolkhata.db
     volumes:

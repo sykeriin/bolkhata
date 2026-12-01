@@ -189,7 +189,8 @@ TOTAL_WORDS = {"kul", "sabaka", "sabke", "total", "sab", "sabka", "sabhi", "sare
                "everyone", "all", "dukan", "shop"}
 TODAY_WORDS = {"aj", "aaj", "today"}
 REMIND_WORDS = {"yad", "yaad", "remind", "reminder", "message", "msg", "bhejo", "bhej",
-                "whatsapp", "vhatsap", "vhatsep", "vhatsaep", "vatsap", "vatsapp", "tagada", "takaza", "takada"}
+                "whatsapp", "vhatsap", "vhatsep", "vhatsaep", "vatsap", "vatsapp", "tagada", "takaza", "takada",
+                "दिलाओ", "दिलाइए", "दिला", "दिलादो", "dilao", "dilaiye", "dilado"}
 UNDO_WORDS = {"galti", "galati", "galat", "undo", "cancel", "mitao", "mita", "hatao", "hata",
               "delete", "remove", "wrong", "katao", "kato"}
 PHONE_WORDS = {"nanbar", "phon", "number", "nambar", "phone", "fon", "mobile", "mobail"}
@@ -204,6 +205,17 @@ FILLER = {"hai", "he", "hain", "ho", "tha", "the", "thi", "kar", "karo", "kiya",
           "vale", "vali", "kab", "jo", "par", "pe", "sath", "with", "by", "rakh",
           "rakho", "save", "kardo", "kardiye", "dijie", "dalo", "dal", "men", "lie",
           "her", "his", "their", "dues", "over", "us", "was", "were", "are", "am", "will", "just"}
+# "इनका", "uska", "this person": they point at the customer just talked about, never a name
+PRONOUNS = {"inka", "inki", "inke", "inko", "inhe", "inhen", "inhone", "unka", "unki", "unke", "unko",
+            "unhe", "unhen", "unhone", "iska", "iski", "iske", "isko", "ise", "isne", "uska", "uski",
+            "uske", "usko", "use", "usne", "him", "them", "they", "she", "this", "that", "person", "same",
+            "इनका", "इनकी", "इनके", "इनको", "इन्हें", "इन्होंने", "उनका", "उनकी", "उनके", "उनको", "उन्हें",
+            "उन्होंने", "इसका", "इसकी", "इसके", "इसको", "इसे", "इसने", "उसका", "उसकी", "उसके", "उसको", "उसे", "उसने"}
+YES_WORDS = {"han", "haan", "ha", "haa", "hanji", "haanji", "yes", "yeah", "yep", "bilkul", "sure", "zarur",
+             "jarur", "ok", "okay", "theek", "thik", "chalo"}
+NEW_WORDS = {"naya", "nai", "nayi", "new", "open", "create", "kholo", "kholiye", "kholie", "banao", "banaiye",
+             "banaie", "banaen", "banaye", "bana", "banado", "banaiyye"}
+ACCOUNT_WORDS = {"khata", "khate", "account", "acount"}
 
 def _nset(words):
     return {match_form(w) for w in words}
@@ -214,6 +226,7 @@ CREDIT_WORDS, PAYMENT_WORDS, GIVE_WORDS, QUERY_WORDS, TOTAL_WORDS = map(
 TODAY_WORDS, REMIND_WORDS, UNDO_WORDS, PHONE_WORDS, FILLER, CURRENCY, PARTICLES, HONORIFICS = map(
     _nset, (TODAY_WORDS, REMIND_WORDS, UNDO_WORDS, PHONE_WORDS, FILLER, CURRENCY, PARTICLES,
             HONORIFICS))
+PRONOUNS, YES_WORDS, NEW_WORDS, ACCOUNT_WORDS = map(_nset, (PRONOUNS, YES_WORDS, NEW_WORDS, ACCOUNT_WORDS))
 _UNITS = {match_form(k): v for k, v in _UNITS.items()}
 _MULT = {match_form(k): v for k, v in _MULT.items()}
 _FRACTIONS = {match_form(k): v for k, v in _FRACTIONS.items()}
@@ -223,7 +236,8 @@ _AMBIG_OK = set(_MULT) | CURRENCY | {"ka", "ke", "ki"} | set(_FRACTIONS)
 
 ALL_KEYWORDS = (CREDIT_WORDS | PAYMENT_WORDS | GIVE_WORDS | QUERY_WORDS | TOTAL_WORDS |
                 TODAY_WORDS | REMIND_WORDS | UNDO_WORDS | PHONE_WORDS | FILLER | CURRENCY |
-                PARTICLES | set(_UNITS) | set(_MULT) | set(_FRACTIONS) | _SADE)
+                PARTICLES | set(_UNITS) | set(_MULT) | set(_FRACTIONS) | _SADE |
+                PRONOUNS | YES_WORDS | NEW_WORDS | ACCOUNT_WORDS)
 
 
 @dataclass
@@ -281,6 +295,13 @@ def _extract_name(otoks: list[str], mtoks: list[str], skip: set[int]) -> str | N
 
 
 def parse(text: str) -> Parsed:
+    p = _parse(text)
+    if not p.name and p.note is None and set(p.debug.get("tokens", [])) & PRONOUNS:
+        p.note = "pronoun"
+    return p
+
+
+def _parse(text: str) -> Parsed:
     otoks = _tokenize(text.strip())
     mtoks = [match_form(t) for t in otoks]
     ms = set(mtoks)
@@ -305,7 +326,14 @@ def parse(text: str) -> Parsed:
 
     name = _extract_name(otoks, mtoks, num_idx)
     dbg = {"tokens": mtoks, "runs": runs}
+    # a pronoun with no name means "the customer we were just talking about"; the ledger fills it in
+    note = "pronoun" if (ms & PRONOUNS and not name) else None
 
+    if ms & NEW_WORDS and ms & ACCOUNT_WORDS and not (ms & PAYMENT_WORDS) and not amount:
+        return Parsed("new_account", name=name, phone=phone, note=note, debug=dbg)
+    if not name and not amount and ms & YES_WORDS and len(mtoks) <= 4 \
+            and all(m in YES_WORDS | FILLER | HONORIFICS | NEW_WORDS | ACCOUNT_WORDS | PRONOUNS for m in mtoks):
+        return Parsed("yes", note=note, debug=dbg)
     if ms & UNDO_WORDS and not amount:
         return Parsed("undo", debug=dbg)
     if phone:
@@ -342,7 +370,7 @@ def parse(text: str) -> Parsed:
     if ms & TOTAL_WORDS and (ms & QUERY_WORDS or not name):
         return Parsed("total", debug=dbg)
     if ms & QUERY_WORDS:
-        if name:
+        if name or note:
             return Parsed("balance", name=name, debug=dbg)
         return Parsed("total", debug=dbg)
     if has_pay or has_credit or has_give:
